@@ -207,7 +207,7 @@ lanza(SourceError, lambda: PMLB(carpeta(), Http(carpeta(), Sesion(paginas))).loa
 
 # UCI
 u = "https://archive.ics.uci.edu/api/"
-csv = "ID,peso,tipo,y,z\n" + "".join("%d,%d,%s,%d,0\n" % (i, i % 7, "ab"[i % 2], i % 3)
+csv = "ID,peso ,tipo,y,z\n" + "".join("%d,%d,%s,%d,0\n" % (i, i % 7, "ab"[i % 2], i % 3)
                                      for i in range(50))
 v = lambda n, r, t: {"name": n, "role": r, "type": t}
 paginas = {
@@ -215,7 +215,7 @@ paginas = {
     u + "dataset?id=5": js({"data": {
         "name": "cinco", "num_instances": 50, "num_features": 2, "tasks": ["Classification"],
         "has_missing_values": "no", "data_url": "https://archive.ics.uci.edu/static/5.csv",
-        "variables": [v("ID", "ID", "Integer"), v("peso", "Feature", "Integer"),
+        "variables": [v("ID", "ID", "Integer"), v("peso ", "Feature", "Integer"),
                       v("tipo", "Feature", "Categorical"), v("y", "Target", "Integer"),
                       v("z", "Target", "Integer")]}}),
     u + "dataset?id=6": js({"data": None}),
@@ -239,6 +239,10 @@ lanza(ReadError, lambda: read_arff(disperso, "zzz", "regression"), "objetivo que
 t = read_delimited(b"a,b,y\n" + b"".join(b"%d,%s,%d.0\n" % (i, b"NA" if i % 5 else b"", i % 2)
                                          for i in range(40)), "y", "classification")
 check(t.domain.class_var.values == ("0", "1"), "clases numéricas sin decimales")
+t = read_arff(("@relation r\n@attribute url {%s}\n@attribute a numeric\n@attribute y {0,1}\n@data\n"
+               % ",".join("u%d" % i for i in range(300)) + "".join(
+                   "u%d,%d,%d\n" % (i, i, i % 2) for i in range(300))).encode(), "y", "classification")
+check([a.name for a in t.domain.attributes] == ["a"], "una categórica con un valor por fila se quita")
 raros = "@relation r\n@attribute a numeric\n@attribute b numeric\n@data\n" + "1,tres\n2,3\n" * 9
 t = read_arff(raros.encode("latin-1"), "b", "regression")
 check(np.isnan(t.Y[0]) and t.Y[1] == 3, "un texto en una columna numérica es un desconocido")

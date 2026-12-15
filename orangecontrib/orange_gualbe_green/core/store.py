@@ -219,18 +219,21 @@ class Store:
 
     # - bases -
     def knowledge_bases(self):
-        """``[(id, resumen)]``; una base ilegible lleva su error en ``error``."""
+        """``[(id, resumen)]``, la de fábrica primero; una ilegible lleva su error en ``error``."""
         out = []
-        for key in sorted(f[:-len(EXTENSION)] for f in os.listdir(self.knowledge_dir)
+        factory = [FACTORY] if os.path.exists(self._knowledge_path(FACTORY)) else []
+        for key in factory + sorted(f[:-len(EXTENSION)] for f in os.listdir(self.knowledge_dir)
                           if f.endswith(EXTENSION) and not f.startswith(".")):
             try:
                 with self.open_knowledge(key) as base:
-                    out.append((key, base.summary()))
+                    out.append((key, {**base.summary(), "factory": key == FACTORY}))
             except LocalizedError as e:
                 out.append((key, {"name": key, "error": e.message}))
         return out
 
     def _knowledge_path(self, key):
+        if key == FACTORY:
+            return os.path.join(_FACTORY_DIR, "knowledge" + EXTENSION)
         if slug(key) != key:
             raise StoreError("Invalid name: {}.", key)
         return os.path.join(self.knowledge_dir, key + EXTENSION)
@@ -242,19 +245,35 @@ class Store:
             key, i = "%s-%d" % (base[:55], i), i + 1
         return key
 
+    def _knowledge_taken(self, key):
+        return key == FACTORY or os.path.exists(self._knowledge_path(key))
+
     def create_knowledge(self, name, description=""):
-        key = self._free_key(name, lambda k: os.path.exists(self._knowledge_path(k)))
+        key = self._free_key(name, self._knowledge_taken)
         return key, KnowledgeBase.create(self._knowledge_path(key), name, description)
 
     def open_knowledge(self, key):
-        return KnowledgeBase.open(self._knowledge_path(key))
+        """Abre una base. La de fábrica, en solo lectura: para ampliarla se copia antes."""
+        return KnowledgeBase.open(self._knowledge_path(key), read_only=key == FACTORY)
+
+    def copy_knowledge(self, key, name):
+        """Copia editable de una base, también de la de fábrica."""
+        new = self._free_key(name, self._knowledge_taken)
+        path = self._knowledge_path(new)
+        with self.open_knowledge(key) as base:
+            base.export(path)
+        out = KnowledgeBase.open(path)
+        out.set("name", name)
+        return new, out
 
     def import_knowledge(self, source, name=None):
         key = self._free_key(name or os.path.splitext(os.path.basename(source))[0],
-                             lambda k: os.path.exists(self._knowledge_path(k)))
+                             self._knowledge_taken)
         return key, import_file(source, self._knowledge_path(key), name)
 
     def delete_knowledge(self, key):
+        if key == FACTORY:
+            raise StoreError("The built-in knowledge base cannot be changed.")
         os.remove(self._knowledge_path(key))
 
     # - modelos -

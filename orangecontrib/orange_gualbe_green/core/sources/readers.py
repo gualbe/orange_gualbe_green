@@ -20,6 +20,7 @@ from ..dataset import CLASSIFICATION, REGRESSION
 MAX_CELLS = 200_000_000
 MAX_TEXT_MB = 2048            # texto descomprimido
 MAX_LEVELS = 100              # categorías que se aceptan en una columna de texto
+MAX_ID_SHARE = .5             # categorías por fila a partir de las que es un identificador
 
 
 class ReadError(LocalizedError):
@@ -219,7 +220,8 @@ def to_table(frame, target, task, kinds, ignore=(), name=""):
                 dropped += 1
                 continue
         codes, found = _codes(series, values)
-        if not len(found):
+        # casi un valor por fila es un identificador, lo declare como lo declare la fuente
+        if not len(found) or len(found) > max(MAX_LEVELS, n * MAX_ID_SHARE):
             dropped += 1
             continue
         attributes.append(DiscreteVariable(str(c), values=tuple(found)))

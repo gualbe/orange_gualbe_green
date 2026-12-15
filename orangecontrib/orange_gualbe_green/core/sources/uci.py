@@ -56,7 +56,8 @@ class UCI(Source):
         try:
             d = self.http.json(API + "dataset?id=" + key, max_age=30 * 86400, refresh=refresh,
                                should_stop=should_stop)["data"]
-            variables = d.get("variables") or []
+            # el lector quita los espacios de la cabecera; aquí también, o no coinciden
+            variables = [{**v, "name": str(v["name"]).strip()} for v in d.get("variables") or ()]
             targets = [v for v in variables if v.get("role") == "Target"]
             features = [v for v in variables if v.get("role") == "Feature"]
             tasks = [str(t).lower() for t in d.get("tasks") or ()]

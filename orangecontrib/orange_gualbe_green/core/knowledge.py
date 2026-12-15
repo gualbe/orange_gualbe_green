@@ -125,11 +125,12 @@ class KnowledgeBase:
         return cls(path, db)
 
     @classmethod
-    def open(cls, path):
+    def open(cls, path, read_only=False):
+        """Abre una base propia. ``read_only``: la de fábrica, que está dentro del paquete."""
         if not os.path.isfile(path):
             raise KnowledgeError("The file {} does not exist.", os.path.basename(path))
         try:
-            db = _connect(path)
+            db = _connect(path, read_only)
             _check_schema(db)
         except sqlite3.DatabaseError as e:
             raise KnowledgeError("This file is not a knowledge base.") from e
@@ -318,8 +319,13 @@ class KnowledgeBase:
         os.replace(tmp, path)
 
 
-def _connect(path):
-    db = sqlite3.connect(path, timeout=30, check_same_thread=False)
+def _connect(path, read_only=False):
+    if read_only:
+        from pathlib import Path
+        db = sqlite3.connect(Path(path).resolve().as_uri() + "?mode=ro&immutable=1", uri=True,
+                             check_same_thread=False)
+    else:
+        db = sqlite3.connect(path, timeout=30, check_same_thread=False)
     db.execute("PRAGMA foreign_keys = ON")
     db.execute("PRAGMA trusted_schema = OFF")
     return db

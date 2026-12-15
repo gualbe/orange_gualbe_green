@@ -195,6 +195,8 @@ ES = {
     "This model was trained with other meta-features: train it again.":
         "Este modelo se entrenó con otras meta-características: vuelva a entrenarlo.",
     "Invalid name: {}.": "Nombre no válido: {}.",
+    "The built-in knowledge base cannot be changed.":
+        "La base de conocimiento de fábrica no se puede modificar.",
     "The built-in model cannot be changed.": "El modelo de fábrica no se puede modificar.",
     "The active version cannot be deleted: activate another one first.":
         "La versión activa no se puede borrar: active antes otra.",

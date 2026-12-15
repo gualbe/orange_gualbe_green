@@ -124,7 +124,7 @@ class Source:
 
     # - descarga -
     def _folder(self, entry):
-        if not re.fullmatch(r"[A-Za-z0-9._\-]{1,200}", entry.id) or entry.id.startswith("."):
+        if not re.fullmatch(r"[A-Za-z0-9._+\-]{1,200}", entry.id) or entry.id.startswith("."):
             raise SourceError("Invalid name: {}.", entry.id[:80])
         return os.path.join(self.root, "downloads", self.key, entry.id)
 

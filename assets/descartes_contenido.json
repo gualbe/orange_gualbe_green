@@ -1,0 +1,14 @@
+{
+ "openml:1466": "cardiotocography: los atributos incluyen indicadores de la propia clase",
+ "uci:426": "Autism Screening Adult: la columna «result» decide la clase",
+ "pmlb:clean1": "clean1: el nombre de la molécula identifica la clase",
+ "openml:451": "irish: «Educational_level» contiene el objetivo (98,8 % con esa sola columna)",
+ "openml:43892": "national-longitudinal-survey: el objetivo es «income96» cortado",
+ "openml:43890": "law-school-admission: el objetivo es «ugpa» cortado",
+ "openml:42688": "Brazilian_houses: el objetivo es la suma exacta de otras columnas",
+ "openml:44069": "SGEMM: tres repeticiones de la misma medida entre los atributos",
+ "openml:44968": "synchronous_machine: el objetivo es una columna más una constante",
+ "openml:23395": "COMET: el objetivo solo tiene 2 valores",
+ "openml:42636": "Long: el objetivo solo tiene 2 valores",
+ "openml:42738": "open_payments: sin los textos libres quedan 2 atributos"
+}

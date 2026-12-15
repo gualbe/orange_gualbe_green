@@ -1,0 +1,179 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Gualberto Asencio Cortés
+# Part of orange_gualbe_green. See the LICENSE and NOTICE files for details.
+"""Validación de los modelos de recomendación.
+
+Toda cifra sale de conjuntos cuya familia entera ha quedado fuera del entrenamiento, y va
+junto a lo que se lograría sin modelo: usar siempre el mismo algoritmo, siempre los mismos
+tres o uno al azar. Esas referencias también se eligen solo con los conjuntos de
+entrenamiento de cada pliegue.
+"""
+from dataclasses import asdict, dataclass
+
+import numpy as np
+
+from .recommender import PRIMARY, TaskModel, _codes, family_weights, losses
+
+
+@dataclass
+class Validation:
+    metric: str
+    datasets: int
+    families: int
+    folds: int
+    # pérdida media respecto al mejor algoritmo de cada conjunto
+    top1: float
+    top3: float
+    fixed1: float             # siempre el mismo
+    fixed3: float             # siempre los mismos tres
+    random1: float            # uno al azar
+    fixed_name: str
+    # mejora sobre la referencia e intervalo del 95 % (remuestreo de familias)
+    gain1: float
+    gain1_low: float
+    gain1_high: float
+    gain3: float
+    gain3_low: float
+    gain3_high: float
+    near_best1: float         # conjuntos en los que se pierde 0,01 o menos
+    near_best3: float
+    coverage: float           # pérdidas reales dentro del intervalo del 80 %
+    time_error: float         # factor típico entre el tiempo previsto y el real
+    failure_auc: float        # acierto al ordenar por riesgo de fallo (0,5 = azar)
+    time_saved1: float        # tiempo ahorrado frente a probarlos todos
+    time_saved3: float
+
+    def as_dict(self):
+        return asdict(self)
+
+    @property
+    def verdict(self):
+        """``better``, ``unclear`` o ``worse`` que las referencias sin modelo."""
+        if self.gain1_low > 0 and self.gain3 > 0:
+            return "better"
+        if self.gain1 <= 0 and self.gain3 <= 0:
+            return "worse"
+        return "unclear"
+
+
+def family_folds(families, k, seed=0):
+    """Pliegue de cada conjunto: una familia nunca se reparte entre dos."""
+    codes = _codes(families)
+    counts = np.bincount(codes)
+    k = min(k, len(counts))
+    order = np.random.RandomState(seed).permutation(len(counts))
+    order = order[np.argsort(-counts[order], kind="stable")]
+    size, where = np.zeros(k), np.empty(len(counts), dtype=int)
+    for f in order:
+        where[f] = size.argmin()
+        size[where[f]] += counts[f]
+    return where[codes]
+
+
+def validate(data, metric=None, folds=10, seed=0, model=TaskModel, progress=None,
+             should_stop=None, **params):
+    """Validación cruzada por familias. Devuelve ``(Validation, detalle por conjunto)``."""
+    metric = metric or PRIMARY[data.task]
+    fold = family_folds(data.families, folds, seed)
+    k = fold.max() + 1
+    real = losses(data.quality[metric])
+    n, a = real.shape
+    worst = np.nanmax(np.where(np.isnan(real), -np.inf, real), 1)
+    seen = ~np.isnan(real)
+    # elegir un algoritmo que falla cuesta lo mismo que elegir el peor
+    paid = np.where(seen, real, worst[:, None])
+    ran = seen | data.failed
+    cost = np.full((n, a), np.nan)
+    inside, low, high = np.zeros((n, a), bool), np.empty((n, a)), np.empty((n, a))
+    seconds, risk = np.full((n, a), np.nan), np.full((n, a), np.nan)
+    fixed1, fixed3 = np.empty(n, dtype=int), np.empty((n, min(3, a)), dtype=int)
+    size = min(3, a)
+    chosen = np.zeros((n, size), dtype=int)
+    for f in range(k):
+        if should_stop is not None and should_stop():
+            from .cancel import Cancelled
+            raise Cancelled()
+        train, test = np.flatnonzero(fold != f), np.flatnonzero(fold == f)
+        m = model(data.subset(train), seed=seed, **params)
+        e = m.estimate(data.features[test], metric)
+        cost[test], seconds[test], risk[test] = e["cost"], e["seconds"], e["risk"]
+        low[test], high[test] = e["low"], e["high"]
+        # lo que no se probó en un conjunto no se puede puntuar en él: no se ofrece
+        for allowed in np.unique(ran[test], axis=0):
+            same = test[(ran[test] == allowed).all(1)]
+            chosen[same] = m.portfolio(data.features[same], metric, size, allowed)
+        trio = fixed_portfolio(np.where(ran[train], paid[train], np.nan), data.families, train,
+                               size)
+        fixed1[test], fixed3[test] = trio[0], trio
+        if progress is not None:
+            progress((f + 1) / k)
+    with np.errstate(invalid="ignore"):
+        inside = (real >= low - 1e-9) & (real <= high + 1e-9)
+    # solo cuentan los conjuntos en los que la elección importa
+    matters = (worst > 1e-9) & (seen.sum(1) >= 2)
+    rows = np.flatnonzero(matters)
+    order = np.argsort(np.where(np.isnan(cost) | ~ran, np.inf, cost), 1, kind="stable")
+    r = np.arange(n)
+    chosen = np.where(chosen < 0, chosen[:, :1], chosen)
+    top1, top3 = paid[r, chosen[:, 0]], paid[r[:, None], chosen].min(1)
+    f1, f3 = paid[r, fixed1], paid[r[:, None], fixed3].min(1)
+    with np.errstate(all="ignore"):
+        rnd = np.nanmean(np.where(ran, paid, np.nan), 1)
+    spent = np.where(np.isnan(data.seconds), 0, data.seconds)
+    total = spent[rows].sum() or 1
+    weight = family_weights(data.families)
+    mean = lambda v: float(np.average(v[rows], weights=weight[rows]))
+    g1, g3 = _interval(f1 - top1, data.families, rows, seed), \
+        _interval(f3 - top3, data.families, rows, seed)
+    ratio = np.abs(np.log10(seconds) - np.log10(np.where(data.seconds > 0, data.seconds, np.nan)))
+    report = Validation(
+        metric, len(rows), len({data.families[i] for i in rows}), int(k),
+        mean(top1), mean(top3), mean(f1), mean(f3), mean(rnd),
+        data.algorithms[np.bincount(fixed1).argmax()],
+        mean(f1 - top1), *g1, mean(f3 - top3), *g3,
+        mean((top1 <= .01).astype(float)), mean((top3 <= .01).astype(float)),
+        float(inside[seen].mean()), float(10 ** np.nanmedian(ratio)),
+        _auc(data.failed[ran], risk[ran]),
+        float(1 - spent[rows, chosen[rows, 0]].sum() / total),
+        float(1 - np.take_along_axis(spent, chosen, 1)[rows].sum() / total))
+    detail = {"rows": rows, "top1": top1, "top3": top3, "fixed1": f1, "fixed3": f3,
+              "random1": rnd, "order": order, "chosen": chosen, "fold": fold}
+    return report, detail
+
+
+def fixed_portfolio(paid, families=None, rows=None, size=3):
+    """Los tres algoritmos que, juntos, menos pierden de media (elección voraz)."""
+    weight = family_weights([families[i] for i in rows]) if families is not None \
+        else np.ones(len(paid))
+    # lo no probado cuenta como la pérdida media de ese algoritmo
+    with np.errstate(all="ignore"):
+        mean = np.nanmean(paid, 0)
+    mean = np.where(np.isnan(mean), np.inf, mean)
+    table = np.where(np.isnan(paid), mean, paid)
+    chosen, current = [], np.full(len(paid), np.inf)
+    for _ in range(size):
+        value = (np.minimum(current[:, None], table) * weight[:, None]).sum(0)
+        value[chosen] = np.inf
+        chosen.append(int(value.argmin()))
+        current = np.minimum(current, table[:, chosen[-1]])
+    return np.array(chosen)
+
+
+def _interval(gain, families, rows, seed, rounds=2000):
+    """Intervalo del 95 % de la mejora media, remuestreando familias enteras."""
+    codes = _codes([families[i] for i in rows])
+    by_family = np.bincount(codes, gain[rows]) / np.bincount(codes)
+    rs = np.random.RandomState(seed)
+    pick = rs.randint(0, len(by_family), (rounds, len(by_family)))
+    lo, hi = np.quantile(by_family[pick].mean(1), [.025, .975])
+    return float(lo), float(hi)
+
+
+def _auc(truth, score):
+    ok = ~np.isnan(score)
+    truth, score = truth[ok], score[ok]
+    pos, neg = truth.sum(), (~truth).sum()
+    if not pos or not neg:
+        return float("nan")
+    from scipy.stats import rankdata
+    return float((rankdata(score)[truth].sum() - pos * (pos + 1) / 2) / (pos * neg))

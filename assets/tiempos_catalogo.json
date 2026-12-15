@@ -1,0 +1,157 @@
+{
+ "measurements": 1912,
+ "datasets": 155,
+ "typical_factor": 1.35,
+ "coefficients": {
+  "classification/majority": [
+   -6.3591,
+   0.6559,
+   0.4181,
+   0.0357
+  ],
+  "classification/logistic": [
+   -4.992,
+   0.4723,
+   0.8329,
+   0.4617
+  ],
+  "classification/lda": [
+   -5.2324,
+   0.5355,
+   0.9494,
+   0.0262
+  ],
+  "classification/naive_bayes": [
+   -5.5998,
+   0.6247,
+   0.9393,
+   -0.0055
+  ],
+  "classification/knn": [
+   -6.6256,
+   1.2025,
+   0.6829,
+   -0.1042
+  ],
+  "classification/tree": [
+   -6.6986,
+   0.9805,
+   1.0187,
+   0.1895
+  ],
+  "classification/xgboost": [
+   -4.9937,
+   0.6838,
+   0.8394,
+   1.1431
+  ],
+  "classification/hist_gb": [
+   -4.0559,
+   0.5711,
+   0.734,
+   1.2048
+  ],
+  "classification/catboost": [
+   -3.4904,
+   0.5056,
+   0.8019,
+   1.1232
+  ],
+  "classification/extra_trees": [
+   -3.9695,
+   0.834,
+   0.352,
+   0.1588
+  ],
+  "classification/random_forest": [
+   -4.424,
+   0.9503,
+   0.5176,
+   0.2244
+  ],
+  "classification/mlp": [
+   -4.5764,
+   0.9972,
+   0.5189,
+   0.2148
+  ],
+  "classification/svm_rbf": [
+   -6.8126,
+   1.3982,
+   0.5342,
+   0.4158
+  ],
+  "regression/mean": [
+   -6.4904,
+   0.7922,
+   0.2631,
+   0.0
+  ],
+  "regression/ridge": [
+   -4.6062,
+   0.3837,
+   0.8294,
+   0.0
+  ],
+  "regression/elastic_net": [
+   -3.6413,
+   0.2969,
+   0.8773,
+   0.0
+  ],
+  "regression/knn": [
+   -6.182,
+   0.988,
+   0.7551,
+   0.0
+  ],
+  "regression/tree": [
+   -6.3877,
+   0.96,
+   0.964,
+   0.0
+  ],
+  "regression/random_forest": [
+   -4.7319,
+   1.0216,
+   0.8414,
+   0.0
+  ],
+  "regression/extra_trees": [
+   -4.6313,
+   0.9639,
+   0.8203,
+   0.0
+  ],
+  "regression/hist_gb": [
+   -3.132,
+   0.4412,
+   0.7246,
+   0.0
+  ],
+  "regression/svr_rbf": [
+   -7.4113,
+   1.7104,
+   0.4379,
+   0.0
+  ],
+  "regression/xgboost": [
+   -3.5495,
+   0.4299,
+   0.8574,
+   0.0
+  ],
+  "regression/catboost": [
+   -2.8727,
+   0.3909,
+   0.854,
+   0.0
+  ],
+  "regression/mlp": [
+   -4.3991,
+   0.9301,
+   0.6021,
+   0.0
+  ]
+ }
+}

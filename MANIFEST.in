@@ -1,0 +1,6 @@
+# Los tests del sdist necesitan sus utilidades (_util.py, _datos.py).
+recursive-include tests *.py
+# Material de partida con datos personales: no entra nunca, pase lo que pase.
+prune PropuestaInicial
+prune assets
+global-exclude *.py[cod] __pycache__ .DS_Store

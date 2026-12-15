@@ -53,6 +53,17 @@ modified version of it must keep intact this NOTICE file and the notices in
 the source files that refer to it.
 
 
+Acknowledgements
+----------------
+
+The idea of this add-on comes from the bachelor's thesis (TFG) of Antonio
+García Olivero at Universidad Pablo de Olavide (Seville, Spain, 2025-2026),
+supervised by Gualberto Asencio Cortés: a web application that recommends
+machine learning algorithms through meta-learning and estimates the energy
+saved. The add-on is a new design and a new implementation: it contains no
+code, data or models from that work.
+
+
 Third-party components
 ----------------------
 
@@ -64,6 +75,23 @@ not included in this package:
   Licensed under the GNU General Public License, version 3 or later.
   <https://orangedatamining.com/>
 
-The widgets of this add-on import and subclass Orange classes (such as
-OWWidget). No source code from Orange or from other projects has been copied
+- scikit-learn (BSD-3-Clause), XGBoost (Apache-2.0) and CatBoost (Apache-2.0),
+  also installed separately.
+
+This add-on imports and subclasses Orange classes (such as OWWidget and
+Learner). No source code from Orange or from other projects has been copied
 into this package.
+
+Data included in this package:
+
+- Carbon intensity of electricity by country, 2025 (core/energy.py): Ember,
+  Yearly Electricity Data, downloaded on 2026-12-15, CC BY 4.0, rounded to
+  whole numbers. <https://ember-energy.org/>
+
+The energy estimate follows the formula of Green Algorithms: L. Lannelongue,
+J. Grealey and M. Inouye (2021), "Green Algorithms: Quantifying the Carbon
+Footprint of Computation", Advanced Science 8(12):2100707,
+doi:10.1002/advs.202100707.
+
+Datasets are never included: they are downloaded, when the user asks for it,
+from OpenML, PMLB or the UCI repository, each under its own licence.

@@ -7,25 +7,97 @@ sesión de trabajo `green-mant`; la coordinadora del grupo vive en
 Antes de tocar widgets, ayuda o empaquetado lee
 `../orange-hub/conocimiento/trampas-orange.md`.
 
+**`PropuestaInicial/` es de solo lectura y no sale de aquí**: está en `.gitignore`, no se sube, no
+entra en el sdist y no se copia su código ni sus datos. La memoria lleva datos personales y
+`db.sqlite3`, usuarios reales. Sus conjuntos solo se usan en local para comprobar cosas.
+
 ## Identidad
 
 - Distribución y namespace: `orange_gualbe_green` / `orangecontrib.orange_gualbe_green` (en PyPI
   normalizado como `orange-gualbe-green`).
 - Categoría: «Green Computing», color `#7CB342`.
-- Dependencias: `Orange3>=3.32.0`.
+- Dependencias: `Orange3>=3.32.0`. Lo demás llega con Orange (numpy, scipy, scikit-learn,
+  threadpoolctl, pandas, requests, pyyaml). `catboost` y `xgboost` son opcionales en el código
+  (`Algorithm.requires`), y `psutil` también: sin él no hay límite de memoria. No se añaden
+  dependencias sin permiso del usuario.
 - Repo público https://github.com/gualbe/orange_gualbe_green (rama `main`, fuente de
-  verdad) · PyPI https://pypi.org/project/orange-gualbe-green/
-- Idioma de la ayuda: `en`.
+  verdad) · PyPI https://pypi.org/project/orange-gualbe-green/ (aún no creados: fase 4).
+- **Bilingüe EN/ES** con el patrón de pred y transfer: nombres de widgets, categoría y señales
+  fijos en inglés; el resto, con `i18n.tr()`.
+- Autor: Gualberto Asencio Cortés, con crédito al TFG de Antonio García Olivero en `NOTICE`,
+  README y ayuda.
 
 ## Decisiones fijadas por el usuario
 
-(Apunta aquí cada decisión de diseño que tome el usuario.)
+Petición 2026-12-15-green-alta (ficha en `../orange-hub/peticiones/`):
 
-## Widgets
+- «El objetivo no es replicar lo ya hecho, sino mejorarlo todo»: widgets «visuales, prácticas y
+  usables, eficaces y eficientes (optimizado en tiempo de ejecución y en espacio ocupado en
+  memoria)».
+- Base de conocimiento nueva, «sólida, diversa, voluminosa y adecuada», con conjuntos propuestos
+  por nosotros. Los conjuntos no se descargan hasta que el usuario apruebe el catálogo
+  (`doc/catalogo-propuesto.md`).
+- El usuario de Orange puede «descargar datasets de fuentes recomendadas conectadas para crear o
+  ampliar nuevas bases de conocimiento y entrenar desde Orange modelos de recomendación mejores».
+  «Habrá un listado gestionable de modelos de recomendación y versionado.»
+- Widgets: Dataset Catalog, Knowledge Base, Recommendation Models, Meta-Features, Algorithm
+  Recommender y Green Evaluation.
+- Publicar (repo, PyPI, release, instalar en las apps) exige su permiso expreso.
+
+## Fases
+
+1. Motor sin interfaz, conectores y propuesta de catálogo (hecha, pendiente de visto bueno).
+2. Con el catálogo aprobado: descarga, experimentos y modelo de fábrica.
+3. Los seis widgets, ayuda y README en los dos idiomas.
+4. Publicación de la 0.1.0.
+
+## Arquitectura
+
+`api.py` es lo público. `core/` no importa Qt:
+
+| Módulo | Qué hace |
+|---|---|
+| `dataset.py` | `prepare`: de la tabla a lo que se mide. El mismo camino al crear la base y al recomendar. |
+| `metafeatures.py` | `extract`: 5000 filas × 256 columnas como mucho. `SET_VERSION` sube si cambia el significado de alguna. |
+| `learners.py`, `algorithms.py` | Learner de Orange, propios donde los suyos fallan, y el registro. Si cambian los parámetros de un algoritmo, sube su `version`. |
+| `experiments.py`, `_worker.py`, `process.py` | Un proceso por conjunto × algoritmo, reanudable. |
+| `metrics.py`, `speed.py`, `energy.py` | Calidad (mayor es mejor), velocidad del ordenador, energía y CO₂. |
+| `knowledge.py` | Base en SQLite; importación validada fila a fila; `training_data`. |
+| `recommender.py`, `validation.py` | Bosque → pesos → pérdida, riesgo, tiempo e intervalo; validación por familias. |
+| `store.py` | Carpeta del add-on, modelos con versiones, `train`. |
+| `similarity.py` | Huella, parecido y familias. |
+| `sources/` | OpenML, PMLB, UCI, carpeta y tablas. `http.py` solo visita los servidores de `HOSTS`. |
+
+Detalles que importan:
+
+- **Procesos: siempre con `process.spawn`**, nunca `subprocess` directo. En macOS `subprocess`
+  hace `fork`, y si otro hilo está dentro de BLAS se bloquean los dos para siempre.
+- **Cuentas pequeñas con `threads.one_thread()`**: OpenBLAS pone 16 hilos a girar para matrices
+  de nada (diez veces más CPU).
+- Un fallo no es un 0: `quality` lleva NaN y `failed` lo marca. `refused` (límites) no es un fallo.
+- Los tiempos se guardan en CPU junto con la velocidad medida antes y después (`speed`), y se
+  comparan en segundos del ordenador de referencia (`speed.REFERENCE`, un M4 Max).
+- Los tres algoritmos de `portfolio` no son los tres primeros del ranking, sino los que mejor se
+  complementan: en los datos del TFG la pérdida baja de 0,0141 a 0,0097 en clasificación y de
+  0,0107 a 0,0031 en regresión, y «siempre los mismos tres» se queda en 0,0169 y 0,0051.
+- El encogimiento hacia «siempre lo mismo» (`prior`) se elige con validación interna: con pocos
+  conjuntos el modelo iguala la referencia en vez de empeorarla.
+- Las referencias baratas (landmarkers) solo las usa por defecto el modelo de regresión: en
+  clasificación no mejoran nada (`DEFAULT_LANDMARKS`). Se guardan siempre en la base; con la base
+  nueva hay que volver a comprobarlo.
+- QDA se quitó del registro: falla en cuanto una clase tiene menos filas que columnas.
+- La carpeta de datos es la de Orange **sin versión**: actualizar Orange no pierde nada.
+- Importar: nada de pickle, y nunca se usa el archivo ajeno directamente. Cualquier campo nuevo
+  de los formatos necesita su comprobación y su caso en `tests/test_almacen.py`.
+- Los mensajes del motor son `LocalizedError`/`LocalizedMessage`; `tests/test_i18n.py` exige su
+  traducción.
 
 | Widget | Fichero / clase | Qué hace |
 |---|---|---|
-| Ejemplo | `owejemplo.py` / `OWEjemplo` | Widget de la plantilla: sustitúyelo por el primero real. |
+| Ejemplo | `owejemplo.py` / `OWEjemplo` | Widget de la plantilla: se quita en la fase 3. |
+
+Catálogo: `assets/seleccion_catalogo.txt` (la selección, a mano) → `assets/generar_catalogo.py` →
+`doc/catalogo-propuesto.md` y `.json`. `assets/tiempos_catalogo.json` es el modelo de tiempos.
 
 ## Pruebas
 
@@ -35,7 +107,9 @@ Antes de tocar widgets, ayuda o empaquetado lee
 ```
 
 Cada `tests/test_*.py` es un script ejecutable con el Python de Orange que sale con
-código distinto de 0 si algo falla.
+código distinto de 0 si algo falla. `probar.sh` los pasa solo en Orange.app: pásalos también con
+el Python de Orange-Gualbe.app. `test_fuentes.py` bloquea la red; `test_metafeatures.py` y
+`test_experimentos.py` miden tiempos y piden un ordenador que no esté saturado.
 
 ## Ficheros comunes con los otros add-ons
 
@@ -61,4 +135,4 @@ repo no necesitan versión nueva.
 
 ## Pendientes conocidos
 
-- Sustituir el widget de ejemplo por los widgets reales.
+- Sustituir el widget de ejemplo por los widgets reales (fase 3).

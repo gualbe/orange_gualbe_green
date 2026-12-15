@@ -42,6 +42,12 @@ ayuda, construye el paquete, lo sube a PyPI y adjunta los ficheros a la release.
 El workflow rechaza la publicación si la etiqueta no coincide con la versión de
 `pyproject.toml`.
 
+## Origen
+
+La idea parte del Trabajo Fin de Grado de Antonio García Olivero (Universidad Pablo de Olavide,
+2025-2026), dirigido por Gualberto Asencio Cortés. El add-on es un diseño y un código nuevos: no
+contiene código, datos ni modelos de aquel trabajo.
+
 ## Licencia y autoría
 
 **Autor:** Gualberto Asencio Cortés · Copyright © 2026.

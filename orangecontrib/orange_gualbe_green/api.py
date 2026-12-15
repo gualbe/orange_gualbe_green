@@ -25,9 +25,11 @@ from .core.recommender import (METRICS, Candidate, ModelError, Recommendation,  
                                TaskModel, rank)
 from .core.similarity import (family_key, fingerprint, group_families, likeness,  # noqa: F401
                               sketch)
+from .core.sources import (Filter, Folder, SourceError, Tables, item,  # noqa: F401
+                           licence_status, online_sources, search)
 from .core.speed import measure as measure_speed  # noqa: F401
 from .core.store import ModelRef, Recommender, Store, StoreError, train  # noqa: F401
-from .core.validation import Validation, validate  # noqa: F401
+from .core.validation import Validation, fit, validate  # noqa: F401
 
 
 def recommend(table, recommender, metric=None, time_weight=0.0, speed=1.0):

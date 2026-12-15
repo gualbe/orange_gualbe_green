@@ -196,7 +196,7 @@ def _task_model(task, s, arrays):
     forest.check(len(features))
     params = {k: float(s["params"][k]) for k in ("max_features", "prior")}
     params.update({k: int(s["params"][k]) for k in ("n_trees", "min_leaf", "seed")})
-    if not 0 <= params["prior"] <= 1000:
+    if not 0 <= params["prior"] <= 1e6:
         raise ValueError("prior")
     return TaskModel.restore(data, forest, params)
 
@@ -221,10 +221,8 @@ class Store:
     def knowledge_bases(self):
         """``[(id, resumen)]``; una base ilegible lleva su error en ``error``."""
         out = []
-        for f in sorted(os.listdir(self.knowledge_dir)):
-            if not f.endswith(EXTENSION) or f.startswith("."):
-                continue
-            key = f[:-len(EXTENSION)]
+        for key in sorted(f[:-len(EXTENSION)] for f in os.listdir(self.knowledge_dir)
+                          if f.endswith(EXTENSION) and not f.startswith(".")):
             try:
                 with self.open_knowledge(key) as base:
                     out.append((key, base.summary()))
@@ -442,7 +440,7 @@ def train(bases, tasks=None, landmarks=None, validate_with=10, seed=0, progress=
     """Entrena y valida un ``Recommender`` con las tareas que las bases permitan."""
     from .cancel import check
     from .knowledge import training_data
-    from .validation import validate
+    from .validation import fit, validate
     bases = list(bases)
     out, reports, last = {}, {}, None
     wanted = list(tasks or TASKS)
@@ -451,7 +449,7 @@ def train(bases, tasks=None, landmarks=None, validate_with=10, seed=0, progress=
         try:
             data = training_data(bases, task, landmarks)
             step = (lambda v, i=i: progress((i + .9 * v) / len(wanted))) if progress else None
-            model = TaskModel(data, seed=seed, **params)
+            model = fit(data, seed=seed, **params)
             if validate_with:
                 reports[task] = validate(data, folds=validate_with, seed=seed, progress=step,
                                          should_stop=should_stop, **params)[0].as_dict()

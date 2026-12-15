@@ -22,6 +22,7 @@ import numpy as np
 
 from ..i18n import LocalizedError
 from .dataset import CLASSIFICATION, REGRESSION
+from .threads import one_thread
 
 # Métrica principal de cada tarea y las demás que se pueden elegir. Todas: mayor es mejor.
 METRICS = {
@@ -213,7 +214,8 @@ class TaskModel:
         forest = ExtraTreesRegressor(p["n_trees"], min_samples_leaf=p["min_leaf"],
                                      max_features=p["max_features"],
                                      random_state=p["seed"], n_jobs=1)
-        forest.fit(self.x, goal, sample_weight=self.share)
+        with one_thread():
+            forest.fit(self.x, goal, sample_weight=self.share)
         self.forest = Forest.from_sklearn(forest)
 
     def _finish(self):
@@ -282,7 +284,10 @@ class TaskModel:
         metric = metric or PRIMARY[self.data.task]
         if metric not in self.loss:
             raise ModelError("The model has no results for the metric {}.", metric)
-        x = self.fill_missing(x)
+        with one_thread():
+            return self._estimate(self.fill_missing(x), metric)
+
+    def _estimate(self, x, metric):
         w = self.weights(x)
         table = self.loss[metric]
         seen = ~np.isnan(table)

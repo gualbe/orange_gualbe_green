@@ -144,4 +144,91 @@ def localized(value):
 # --------------------------------------------------------------------------
 ES = {
     "Cancelled.": "Cancelado.",
+    # --- datos ------------------------------------------------------------------
+    "The data needs exactly one target variable.":
+        "Los datos necesitan una variable objetivo, y solo una.",
+    "The data has no features.": "Los datos no tienen atributos.",
+    "The data needs at least 10 rows with a known target.":
+        "Los datos necesitan al menos 10 filas con el objetivo conocido.",
+    "The target has a single value: there is nothing to learn.":
+        "El objetivo tiene un solo valor: no hay nada que aprender.",
+    # --- algoritmos -------------------------------------------------------------
+    "Unknown algorithm: {}.": "Algoritmo desconocido: {}.",
+    "The package {} is not installed.": "El paquete {} no está instalado.",
+    "{} needs the package {}, which is not installed.":
+        "{} necesita el paquete {}, que no está instalado.",
+    "More than {} rows.": "Más de {} filas.",
+    "More than {} encoded columns.": "Más de {} columnas codificadas.",
+    "More than {} classes.": "Más de {} clases.",
+    "The data does not fit in memory once encoded.":
+        "Los datos, una vez codificados, no caben en la memoria.",
+    # --- bases de conocimiento --------------------------------------------------
+    "The file {} already exists.": "El archivo {} ya existe.",
+    "The file {} does not exist.": "El archivo {} no existe.",
+    "The file is larger than {} MB.": "El archivo ocupa más de {} MB.",
+    "This file is not a knowledge base.": "Este archivo no es una base de conocimiento.",
+    "This knowledge base needs a newer version of the add-on.":
+        "Esta base de conocimiento necesita una versión más nueva del add-on.",
+    "The knowledge base is incomplete.": "La base de conocimiento está incompleta.",
+    "The knowledge base is damaged.": "La base de conocimiento está dañada.",
+    "The knowledge base has unexpected contents: {}.":
+        "La base de conocimiento tiene un contenido inesperado: {}.",
+    "The knowledge base has values that are not valid.":
+        "La base de conocimiento tiene valores no válidos.",
+    "The knowledge bases have no results for this task.":
+        "Las bases de conocimiento no tienen resultados para esta tarea.",
+    # --- modelos ----------------------------------------------------------------
+    "At least {} datasets with results are needed; there are {}.":
+        "Hacen falta al menos {} conjuntos con resultados; hay {}.",
+    "At least {} different families are needed; there are {}.":
+        "Hacen falta al menos {} familias distintas; hay {}.",
+    "At least two algorithms are needed.": "Hacen falta al menos dos algoritmos.",
+    "The model has no results for the metric {}.":
+        "El modelo no tiene resultados para la métrica {}.",
+    "The model has no recommendations for this task.":
+        "El modelo no tiene recomendaciones para esta tarea.",
+    "This file is not a recommendation model.": "Este archivo no es un modelo de recomendación.",
+    "The model file is damaged.": "El archivo del modelo está dañado.",
+    "The model file is too large.": "El archivo del modelo es demasiado grande.",
+    "This model needs a newer version of the add-on.":
+        "Este modelo necesita una versión más nueva del add-on.",
+    "This model was trained with other meta-features: train it again.":
+        "Este modelo se entrenó con otras meta-características: vuelva a entrenarlo.",
+    "Invalid name: {}.": "Nombre no válido: {}.",
+    "The built-in model cannot be changed.": "El modelo de fábrica no se puede modificar.",
+    "The active version cannot be deleted: activate another one first.":
+        "La versión activa no se puede borrar: active antes otra.",
+    "The model {} cannot be read.": "El modelo {} no se puede leer.",
+    "Version {} of the model {} does not exist.": "La versión {} del modelo {} no existe.",
+    # --- fuentes ----------------------------------------------------------------
+    "The address {} is not allowed.": "La dirección {} no está permitida.",
+    "Too many redirects.": "Demasiadas redirecciones.",
+    "The server answered with error {}.": "El servidor ha respondido con el error {}.",
+    "No connection with {}.": "No hay conexión con {}.",
+    "The connection was lost.": "Se ha perdido la conexión.",
+    "The server sent an answer that cannot be read.":
+        "El servidor ha enviado una respuesta que no se puede leer.",
+    "The downloaded file does not match its checksum.":
+        "El archivo descargado no coincide con su huella.",
+    "The source gives no address for this dataset.":
+        "La fuente no da ninguna dirección para este conjunto.",
+    "The dataset does not say which column is the target.":
+        "El conjunto no dice qué columna es el objetivo.",
+    "The folder {} cannot be read.": "La carpeta {} no se puede leer.",
+    # --- lectura ----------------------------------------------------------------
+    "The file is damaged.": "El archivo está dañado.",
+    "The file takes more than {} MB once decompressed.":
+        "El archivo ocupa más de {} MB una vez descomprimido.",
+    "This is not an ARFF file.": "Este archivo no es ARFF.",
+    "The ARFF header cannot be read: {}.": "La cabecera ARFF no se puede leer: {}.",
+    "The file cannot be read: {}.": "El archivo no se puede leer: {}.",
+    "The data is too large: more than {} cells.":
+        "Los datos son demasiado grandes: más de {} celdas.",
+    "The target column {} is not in the file.": "La columna objetivo {} no está en el archivo.",
+    "The target column {} is text.": "La columna objetivo {} es texto.",
+    "The target has too many different values to be a class.":
+        "El objetivo tiene demasiados valores distintos para ser una clase.",
+    "The file has no features that can be used.":
+        "El archivo no tiene atributos que se puedan usar.",
+    "The task of the dataset is unknown.": "No se sabe cuál es la tarea del conjunto.",
 }

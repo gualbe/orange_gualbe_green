@@ -21,6 +21,7 @@ import numpy as np
 
 from .dataset import (CLASSIFICATION, REGRESSION, encoded_columns, sample_rows,
                       stratified_sample, target, task_of)
+from .threads import one_thread
 
 SET_VERSION = 1
 MAX_ROWS = 5000        # filas para las estadísticas de columnas
@@ -169,7 +170,7 @@ def extract(table, landmarks=True, seed=0):
     block = _block(table.X, picked, columns if p > MAX_COLUMNS else None)
     discrete = np.array([domain.attributes[j].is_discrete for j in columns], dtype=bool)
 
-    with warnings.catch_warnings(), np.errstate(all="ignore"):
+    with one_thread(), warnings.catch_warnings(), np.errstate(all="ignore"):
         warnings.simplefilter("ignore")
         _size(out, domain, n, p)
         if n and p:
@@ -500,6 +501,8 @@ def _landmarks(out, block, discrete, y, task, seed):
         goal = y[:, None]
         order = np.random.RandomState(seed).permutation(s)
         make = DecisionTreeRegressor
+    # los árboles desempatan por diferencias de redondeo, que cambian con las unidades
+    x, y = np.round(x, 5), y if classes else np.round(y, 8)
     fold = np.empty(s, dtype=int)
     fold[order] = np.arange(s) % 3
     # un solo orden de columnas por árbol bastaría: con pocas filas no compensa

@@ -12,7 +12,7 @@ from dataclasses import asdict, dataclass
 
 import numpy as np
 
-from .recommender import PRIMARY, TaskModel, _codes, family_weights, losses
+from .recommender import PRIMARY, ModelError, TaskModel, _codes, family_weights, losses
 
 
 @dataclass
@@ -49,9 +49,9 @@ class Validation:
     @property
     def verdict(self):
         """``better``, ``unclear`` o ``worse`` que las referencias sin modelo."""
-        if self.gain1_low > 0 and self.gain3 > 0:
+        if (self.gain1_low > 0 and self.gain3 >= 0) or (self.gain3_low > 0 and self.gain1 >= 0):
             return "better"
-        if self.gain1 <= 0 and self.gain3 <= 0:
+        if max(self.gain1, self.gain3) <= 0 and self.gain1 + self.gain3 < -1e-4:
             return "worse"
         return "unclear"
 
@@ -70,7 +70,61 @@ def family_folds(families, k, seed=0):
     return where[codes]
 
 
-def validate(data, metric=None, folds=10, seed=0, model=TaskModel, progress=None,
+PRIORS = (2.0, 8.0, 32.0, 1e6)       # 1e6 equivale a recomendar siempre lo mismo
+
+
+def fit(data, prior=None, seed=0, **params):
+    """``TaskModel`` cuyo encogimiento hacia «siempre lo mismo» se elige solo.
+
+    Con pocos conjuntos, o si las meta-características no dicen nada, fiarse de los vecinos
+    empeora la recomendación. Se prueban varias fuerzas con una validación interna por
+    familias y, a igualdad (2 %), gana la más prudente. El bosque no depende de ella, así
+    que se reutiliza.
+    """
+    if prior is None:
+        prior = _choose_prior(data, seed, params)
+    return TaskModel(data, prior=prior, seed=seed, **params)
+
+
+def _choose_prior(data, seed, params, folds=5):
+    metric = PRIMARY[data.task]
+    fold = family_folds(data.families, folds, seed + 1)
+    real = losses(data.quality[metric])
+    worst = np.nanmax(np.where(np.isnan(real), -np.inf, real), 1)
+    ran = ~np.isnan(real) | data.failed
+    paid = np.where(np.isnan(real), worst[:, None], real)
+    weight = family_weights(data.families) * np.isfinite(worst)
+    params = {**params, "n_trees": min(params.get("n_trees", 300), 100)}
+    score = np.zeros(len(PRIORS))
+    for f in range(fold.max() + 1):
+        train, test = np.flatnonzero(fold != f), np.flatnonzero(fold == f)
+        try:
+            m = TaskModel(data.subset(train), seed=seed, **params)
+        except ModelError:
+            return PRIORS[-1]               # ni para validar hay conjuntos: lo prudente
+        for i, prior in enumerate(PRIORS):
+            m.params["prior"] = prior
+            chosen = _portfolio(m, data.features[test], metric, ran[test])
+            rows = np.arange(len(test))
+            first = paid[test][rows, chosen[:, 0]]
+            three = paid[test][rows[:, None], chosen].min(1)
+            score[i] += (weight[test] * (np.nan_to_num(first, posinf=0, neginf=0)
+                                         + np.nan_to_num(three, posinf=0, neginf=0))).sum()
+    good = np.flatnonzero(score <= score.min() * 1.02 + 1e-12)
+    return PRIORS[good[-1]]
+
+
+def _portfolio(model, x, metric, ran):
+    """Los tres elegidos para cada fila, solo entre lo que se probó en ese conjunto."""
+    size = min(3, ran.shape[1])
+    out = np.zeros((len(x), size), dtype=int)
+    for allowed in np.unique(ran, axis=0):
+        same = (ran == allowed).all(1)
+        out[same] = model.portfolio(x[same], metric, size, allowed)
+    return np.where(out < 0, out[:, :1], out)
+
+
+def validate(data, metric=None, folds=10, seed=0, model=fit, progress=None,
              should_stop=None, **params):
     """Validación cruzada por familias. Devuelve ``(Validation, detalle por conjunto)``."""
     metric = metric or PRIMARY[data.task]
@@ -99,9 +153,7 @@ def validate(data, metric=None, folds=10, seed=0, model=TaskModel, progress=None
         cost[test], seconds[test], risk[test] = e["cost"], e["seconds"], e["risk"]
         low[test], high[test] = e["low"], e["high"]
         # lo que no se probó en un conjunto no se puede puntuar en él: no se ofrece
-        for allowed in np.unique(ran[test], axis=0):
-            same = test[(ran[test] == allowed).all(1)]
-            chosen[same] = m.portfolio(data.features[same], metric, size, allowed)
+        chosen[test] = _portfolio(m, data.features[test], metric, ran[test])
         trio = fixed_portfolio(np.where(ran[train], paid[train], np.nan), data.families, train,
                                size)
         fixed1[test], fixed3[test] = trio[0], trio
@@ -114,7 +166,6 @@ def validate(data, metric=None, folds=10, seed=0, model=TaskModel, progress=None
     rows = np.flatnonzero(matters)
     order = np.argsort(np.where(np.isnan(cost) | ~ran, np.inf, cost), 1, kind="stable")
     r = np.arange(n)
-    chosen = np.where(chosen < 0, chosen[:, :1], chosen)
     top1, top3 = paid[r, chosen[:, 0]], paid[r[:, None], chosen].min(1)
     f1, f3 = paid[r, fixed1], paid[r[:, None], fixed3].min(1)
     with np.errstate(all="ignore"):
@@ -173,7 +224,7 @@ def _auc(truth, score):
     ok = ~np.isnan(score)
     truth, score = truth[ok], score[ok]
     pos, neg = truth.sum(), (~truth).sum()
-    if not pos or not neg:
+    if min(pos, neg) < 5:            # con uno o dos fallos no significa nada
         return float("nan")
     from scipy.stats import rankdata
     return float((rankdata(score)[truth].sum() - pos * (pos + 1) / 2) / (pos * neg))

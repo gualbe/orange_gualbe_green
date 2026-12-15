@@ -100,6 +100,19 @@ check(abs(y[s].mean() - .01) < .002 and (np.diff(s) > 0).all(), "muestra estrati
 check(list(sample_rows(10, 3)) == list(sample_rows(10, 3)) and sample_rows(5, 5) is None
       and len(sample_rows(10_000_000, 100)) == 100, "muestra simple")
 
+# el límite de hilos se repone aunque dos hilos entren y salgan cruzados
+from threadpoolctl import threadpool_info
+from orangecontrib.orange_gualbe_green.core.threads import one_thread
+hilos = lambda: sorted((i["filepath"], i["num_threads"]) for i in threadpool_info())
+antes = hilos()
+uno, dos = one_thread(), one_thread()
+uno.__enter__()
+dos.__enter__()
+dentro = {n for _, n in hilos()}
+uno.__exit__(None, None, None)
+dos.__exit__(None, None, None)
+check(dentro == {1} and hilos() == antes, "el límite de hilos se repone")
+
 # objetivo de la petición: 1 millón de filas × 50 columnas en menos de 2 s
 n, p = 1_000_000, 50
 x = rng.standard_normal((n, p))

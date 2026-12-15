@@ -129,7 +129,7 @@ def measure(job):
             del model
             spent = time.perf_counter() - start
             # si a este ritmo no va a acabar a tiempo, no se gasta el resto
-            if spent / len(clock) * total > 1.5 * job["time_limit"] and len(clock) < total:
+            if spent / len(clock) * total > 1.2 * job["time_limit"] and len(clock) < total:
                 return dict(_times(clock), status="timeout", cause="projected",
                             folds_done=len(clock), speed=before,
                             memory_mb=max(peak_mb() - base_mb, 0))

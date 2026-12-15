@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "Si usas este software, cítalo con los metadatos de este fichero."
+type: software
+title: "orange_gualbe_green"
+abstract: "Recomendación de algoritmos de aprendizaje automático con meta-aprendizaje y medida de su tiempo, energía y CO₂, para Orange Data Mining"
+authors:
+  - family-names: "Asencio Cortés"
+    given-names: "Gualberto"
+version: "0.1.0"
+date-released: "2026-12-15"
+license: GPL-3.0-or-later
+repository-code: "https://github.com/gualbe/orange_gualbe_green"
+url: "https://pypi.org/project/orange-gualbe-green/"
+keywords:
+  - "Orange Data Mining"
+  - "orange3 add-on"

@@ -1,0 +1,23 @@
+{
+  "title": "orange_gualbe_green",
+  "upload_type": "software",
+  "description": "<p>Recomendación de algoritmos de aprendizaje automático con meta-aprendizaje y medida de su tiempo, energía y CO₂, para Orange Data Mining</p>\n<p>© 2026 Gualberto Asencio Cortés. Software libre bajo la licencia GPL-3.0-or-later, con los términos adicionales del fichero NOTICE.</p>",
+  "creators": [
+    {
+      "name": "Asencio Cortés, Gualberto"
+    }
+  ],
+  "license": "gpl-3.0-or-later",
+  "language": "spa",
+  "keywords": [
+    "Orange Data Mining",
+    "orange3 add-on"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://pypi.org/project/orange-gualbe-green/",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ]
+}

@@ -86,73 +86,113 @@ def save_table(table, folder):
             allow_pickle=False)
 
 
+MIN_REPEATS, MAX_REPEATS = 3, 10
+ENOUGH, PLENTY = 1.0, 10.0       # segundos de CPU: con tres repeticiones o con cualquiera
+
+
 def _clock():
     return time.process_time(), time.perf_counter()
 
 
-def measure(job):
+def _setup(job):
     import numpy as np
-    from . import metrics, speed
     from .algorithms import get
     table = load_table(job["data"])
     folds = np.load(os.path.join(job["data"], "folds.npy"), allow_pickle=False)
     algorithm = get(job["task"], job["algorithm"])
-    learner = algorithm.learner(random_state=job["seed"], n_jobs=1)
-    classes = job["task"] == "classification"
-    y = np.asarray(table.Y, dtype=float).reshape(-1)
     # las bibliotecas se cargan antes de poner el reloj y de mirar la memoria
     if algorithm.requires:
         __import__(algorithm.requires)
-    before = speed.measure(2)
-    base_mb = current_mb()
+    learner = algorithm.learner(random_state=job["seed"], n_jobs=1)
+    return table, folds, learner, np.asarray(table.Y, dtype=float).reshape(-1)
+
+
+def _predict(model, data, classes):
+    return model(data, model.ValueProbs) if classes else (model(data),)
+
+
+def _checked(said, classes):
+    import numpy as np
+    values = np.asarray(said[0], dtype=float).reshape(-1)
+    if not np.isfinite(values).all() or (classes and not np.isfinite(said[1]).all()):
+        raise ArithmeticError("The model returned non-finite predictions.")
+    return values
+
+
+def _started(job):
     write_json(os.path.join(job["folder"], "started.json"), {"time": time.time()})
 
-    total = int(sum(f.max() + 1 for f in folds))
-    per_fold, pooled, clock = [], [], []
-    start = time.perf_counter()
+
+def measure_time(job):
+    """CPU, reloj y memoria de un entrenamiento y su predicción, con el primer pliegue.
+
+    Los cortos se repiten y cuenta la menor: lo que estorba a un cálculo solo puede
+    alargarlo. ``budget`` son los segundos de CPU que caben por pliegue en el límite.
+    """
+    import numpy as np
+    from . import speed
+    table, folds, learner, _ = _setup(job)
+    classes, test = job["task"] == "classification", folds[0] == 0
+    before = speed.measure()
+    base_mb = current_mb()
+    _started(job)
+    clock, total = [], 0.0
+    while True:
+        train, new = table[~test], table[test]
+        a = _clock()
+        model = learner(train)
+        b = _clock()
+        said = _predict(model, new, classes)
+        c = _clock()
+        _checked(said, classes)
+        del model, said
+        clock.append((b[0] - a[0], b[1] - a[1], c[0] - b[0], c[1] - b[1]))
+        last = c[0] - a[0]
+        total += last
+        n = len(clock)
+        if n >= MAX_REPEATS or total >= PLENTY or total + last > job["budget"] \
+                or (n >= MIN_REPEATS and total >= ENOUGH):
+            break
+    memory = max(peak_mb() - base_mb, 0)
+    after = speed.measure()
+    clock = np.array(clock)
+    each = clock[:, 0] + clock[:, 2]
+    late = each.min() > job["budget"]
+    out = dict(zip(("fit_cpu", "fit_wall", "predict_cpu", "predict_wall"),
+                   clock.min(0).tolist()))
+    return dict(out, status="timeout" if late else "ok", cause="projected" if late else "",
+                repeats=len(clock), spread=float(np.median(each) / max(each.min(), 1e-9) - 1),
+                speed=float(np.sqrt(before * after)), memory_mb=memory)
+
+
+def measure_quality(job):
+    """Validación cruzada. No mide tiempos: se hace con el ordenador lleno a propósito."""
+    import numpy as np
+    from . import metrics
+    table, folds, learner, y = _setup(job)
+    classes = job["task"] == "classification"
+    _started(job)
+    per_fold, pooled = [], []
     for fold in folds:
         guess = np.full(len(y), np.nan)
         for k in range(int(fold.max()) + 1):
             test = fold == k
-            a = _clock()
             model = learner(table[~test])
-            b = _clock()
-            said = model(table[test], model.ValueProbs) if classes else (model(table[test]),)
-            c = _clock()
-            clock.append((b[0] - a[0], b[1] - a[1], c[0] - b[0], c[1] - b[1]))
-            values = np.asarray(said[0], dtype=float).reshape(-1)
-            if not np.isfinite(values).all() or (classes and not np.isfinite(said[1]).all()):
-                raise ArithmeticError("The model returned non-finite predictions.")
-            guess[test] = values
+            said = _predict(model, table[test], classes)
+            values = guess[test] = _checked(said, classes)
             per_fold.append(metrics.classification(y[test], values, said[1]) if classes
                             else metrics.regression(y[test], values))
             del model
-            spent = time.perf_counter() - start
-            # si a este ritmo no va a acabar a tiempo, no se gasta el resto
-            if spent / len(clock) * total > 1.2 * job["time_limit"] and len(clock) < total:
-                return dict(_times(clock), status="timeout", cause="projected",
-                            folds_done=len(clock), speed=before,
-                            memory_mb=max(peak_mb() - base_mb, 0))
         pooled.append(metrics.classification(y, guess) if classes
                       else metrics.regression(y, guess))
-    after = speed.measure(2)
     names = sorted(per_fold[0])
     mean = lambda rows, m: float(np.nanmean([r[m] for r in rows])) \
         if any(np.isfinite(r[m]) for r in rows) else None
     # con pliegues pequeños, la media de R² o MCC por pliegue es muy ruidosa: se calcula
     # con todas las predicciones juntas; la AUC no se puede juntar entre modelos distintos
     quality = {m: mean(pooled if m in pooled[0] else per_fold, m) for m in names}
-    return dict(_times(clock), status="ok", cause="", folds_done=len(clock),
-                quality=quality, fold_quality={m: [r[m] for r in per_fold] for m in names},
-                speed=float(np.sqrt(before * after)),
-                memory_mb=max(peak_mb() - base_mb, 0))
-
-
-def _times(clock):
-    n = len(clock)
-    fit_cpu, fit_wall, predict_cpu, predict_wall = (sum(c) / n for c in zip(*clock))
-    return {"fit_cpu": fit_cpu, "fit_wall": fit_wall, "predict_cpu": predict_cpu,
-            "predict_wall": predict_wall}
+    return dict(status="ok", cause="", folds_done=len(per_fold), quality=quality,
+                fold_quality={m: [r[m] for r in per_fold] for m in names})
 
 
 def main(path):
@@ -162,7 +202,7 @@ def main(path):
     _leave_with_parent(job["parent"])
     warnings.filterwarnings("ignore")
     try:
-        out = measure(job)
+        out = (measure_time if job["mode"] == "time" else measure_quality)(job)
     except MemoryError:
         out = {"status": "memory", "cause": "MemoryError"}
     except BaseException as e:  # pylint: disable=broad-except

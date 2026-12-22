@@ -34,6 +34,15 @@ check(k2 == "mi-base-n-2", "dos bases con el mismo nombre no se pisan")
 llenar(b2, 10)
 llenar(b2, 5, semilla=3)
 check(b.merge(b2) == (5, 25) and b.merge(b2) == (0, 0), "unir solo añade lo nuevo")
+env = b.environment_id()
+t = lambda cpu, limpio, carga: b.add_timing(1, "tree", 1, "p", {
+    "status": "ok", "fit_cpu": cpu, "predict_cpu": 0, "clean": limpio, "load": carga}, env, 600, 1)
+v = lambda: b.timing(1, "tree", 1, "p")
+n = [t(5, False, 4), t(9, False, 8)]
+check(n == [1, 2] and v()["fit_cpu"] == 5, "un tiempo más contaminado no sustituye al que había")
+t(3, True, .1)
+t(9, False, 6)
+check(v()["fit_cpu"] == 3 and v()["clean"] == 1 and v()["attempts"] == 4, "y uno limpio se queda")
 copia = os.path.join(raiz, "copia.greenkb")
 b.export(copia)
 k3, b3 = s.import_knowledge(copia, "Importada")
@@ -67,7 +76,9 @@ for nombre, sql in {
         "una métrica desconocida": "UPDATE runs SET quality = '{\"zzz\": 0}' WHERE id = 1",
         "JSON roto": "UPDATE datasets SET features = '{' WHERE id = 1",
         "un estado inventado": "UPDATE runs SET status = 'bien' WHERE id = 1",
-        "tiempo negativo": "UPDATE runs SET fit_cpu = -1 WHERE id = 1",
+        "tiempo negativo": "UPDATE timings SET fit_cpu = -1 WHERE id = 1",
+        "un tiempo ni limpio ni dudoso": "UPDATE timings SET clean = 7 WHERE id = 1",
+        "un tiempo de otro conjunto": "PRAGMA foreign_keys = OFF; UPDATE timings SET dataset = 99999 WHERE id = 1",
         "huella falsa": "UPDATE datasets SET fingerprint = '../../x' WHERE id = 1",
         "un nombre enorme": "UPDATE datasets SET name = hex(zeroblob(5000)) WHERE id = 1"}.items():
     lanza(KnowledgeError, lambda: s.import_knowledge(alterada(sql)), "rechaza " + nombre)

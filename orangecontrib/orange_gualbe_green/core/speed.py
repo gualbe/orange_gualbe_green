@@ -13,8 +13,9 @@ import time
 import numpy as np
 
 # Segundos de cada parte en el ordenador de referencia: Apple M4 Max, un núcleo de
-# rendimiento, Orange 3.40 (Python 3.11, scikit-learn 1.8). Medido el 2026-12-15.
-REFERENCE = {"tree": 0.00744, "sort": 0.00860, "matrix": 0.00135, "python": 0.00359}
+# rendimiento, Orange 3.40 (Python 3.11, scikit-learn 1.8). Medido el 2026-12-22 con el
+# ordenador en reposo: mediana de 16 procesos, que entre ellos difieren un 0,5 %.
+REFERENCE = {"tree": 0.00706, "sort": 0.00814, "matrix": 0.00126, "python": 0.00355}
 REFERENCE_NAME = "Apple M4 Max"
 
 
@@ -48,7 +49,7 @@ def _parts():
     return {"tree": tree, "sort": sort, "matrix": matrix, "python": python}
 
 
-def raw(rounds=3):
+def raw(rounds=6):
     """Segundos de CPU de cada parte (el menor de ``rounds`` intentos)."""
     out = {}
     for name, run in _parts().items():
@@ -61,7 +62,7 @@ def raw(rounds=3):
     return out
 
 
-def measure(rounds=3):
+def measure(rounds=6):
     """Velocidad respecto a la referencia: 2 = el doble de rápido."""
     logs = [np.log(REFERENCE[k] / max(v, 1e-6)) for k, v in raw(rounds).items()]
     return float(np.exp(np.mean(logs)))

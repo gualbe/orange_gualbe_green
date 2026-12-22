@@ -46,8 +46,10 @@ Petición 2026-12-15-green-alta (ficha en `../orange-hub/peticiones/`):
 
 ## Fases
 
-1. Motor sin interfaz, conectores y propuesta de catálogo (hecha, pendiente de visto bueno).
-2. Con el catálogo aprobado: descarga, experimentos y modelo de fábrica.
+1. Motor sin interfaz, conectores y propuesta de catálogo (hecha y verificada).
+2. Con el catálogo aprobado (15-12-2026): descarga, experimentos y modelo de fábrica. Reiniciada
+   desde cero el 22-12-2026 con el protocolo 2: los tiempos de la primera pasada estaban
+   contaminados. Nada de `fabrica-contaminada-2026-12-15.greenkb` se usa.
 3. Los seis widgets, ayuda y README en los dos idiomas.
 4. Publicación de la 0.1.0.
 
@@ -60,7 +62,7 @@ Petición 2026-12-15-green-alta (ficha en `../orange-hub/peticiones/`):
 | `dataset.py` | `prepare`: de la tabla a lo que se mide. El mismo camino al crear la base y al recomendar. |
 | `metafeatures.py` | `extract`: 5000 filas × 256 columnas como mucho. `SET_VERSION` sube si cambia el significado de alguna. |
 | `learners.py`, `algorithms.py` | Learner de Orange, propios donde los suyos fallan, y el registro. Si cambian los parámetros de un algoritmo, sube su `version`. |
-| `experiments.py`, `_worker.py`, `process.py` | Un proceso por conjunto × algoritmo, reanudable. |
+| `experiments.py`, `_worker.py`, `process.py`, `load.py` | Un proceso por conjunto × algoritmo, reanudable. Dos fases: tiempos (tranquilo) y calidad (en paralelo). |
 | `metrics.py`, `speed.py`, `energy.py` | Calidad (mayor es mejor), velocidad del ordenador, energía y CO₂. |
 | `knowledge.py` | Base en SQLite; importación validada fila a fila; `training_data`. |
 | `recommender.py`, `validation.py` | Bosque → pesos → pérdida, riesgo, tiempo e intervalo; validación por familias. |
@@ -75,8 +77,16 @@ Detalles que importan:
 - **Cuentas pequeñas con `threads.one_thread()`**: OpenBLAS pone 16 hilos a girar para matrices
   de nada (diez veces más CPU).
 - Un fallo no es un 0: `quality` lleva NaN y `failed` lo marca. `refused` (límites) no es un fallo.
+- **Tiempos y calidad se miden aparte** (tablas `timings` y `runs`). Tiempos: el primer pliegue,
+  de 1 a 10 repeticiones (cuenta la menor), con un proceso por cada 6 núcleos rápidos. Medir con
+  11 a la vez infla la CPU un 10 %, y más los ajustes largos (`assets/piloto_tiempos.py`). La
+  fase de calidad no guarda tiempos y no decide cortes: usa los de la primera.
+- `load.py` mide la CPU que gastan otros programas. En los Mac, solo en los núcleos de
+  rendimiento: Spotlight y Fotos trabajan horas en los de eficiencia sin estorbar. Lo contaminado
+  se repite hasta `Config.attempts` veces y, si no mejora, queda con `clean = 0`.
 - Los tiempos se guardan en CPU junto con la velocidad medida antes y después (`speed`), y se
-  comparan en segundos del ordenador de referencia (`speed.REFERENCE`, un M4 Max).
+  comparan en segundos del ordenador de referencia (`speed.REFERENCE`, un M4 Max). La corrección
+  es necesaria: quita el sesgo que deja la carga.
 - Los tres algoritmos de `portfolio` no son los tres primeros del ranking, sino los que mejor se
   complementan: en los datos del TFG la pérdida baja de 0,0141 a 0,0097 en clasificación y de
   0,0107 a 0,0031 en regresión, y «siempre los mismos tres» se queda en 0,0169 y 0,0051.
@@ -96,6 +106,10 @@ Detalles que importan:
 |---|---|---|
 | Ejemplo | `owejemplo.py` / `OWEjemplo` | Widget de la plantilla: se quita en la fase 3. |
 
+Base de fábrica: `assets/construir_base.py todo` (reanudable; `estado` dice por dónde va). Los
+datos están en `~/Library/Caches/orange_gualbe_green`. Se lanza con `setopt NO_BG_NICE` (zsh baja
+la prioridad de lo que va con `&`), `nohup` y `caffeinate -i`.
+
 Catálogo: `assets/seleccion_catalogo.txt` (la selección, a mano) → `assets/generar_catalogo.py` →
 `doc/catalogo-propuesto.md` y `.json`. `assets/tiempos_catalogo.json` es el modelo de tiempos.
 
@@ -109,7 +123,7 @@ Catálogo: `assets/seleccion_catalogo.txt` (la selección, a mano) → `assets/g
 Cada `tests/test_*.py` es un script ejecutable con el Python de Orange que sale con
 código distinto de 0 si algo falla. `probar.sh` los pasa solo en Orange.app: pásalos también con
 el Python de Orange-Gualbe.app. `test_fuentes.py` bloquea la red; `test_metafeatures.py` y
-`test_experimentos.py` miden tiempos y piden un ordenador que no esté saturado.
+`test_carga.py` miden tiempos y carga: pásalos sin nada más en marcha.
 
 ## Ficheros comunes con los otros add-ons
 

@@ -32,7 +32,9 @@ def llenar(base, n=60, tarea="classification", semilla=0, por_familia=2):
             valor = float(np.clip(valor + rng.normal(0, .01), -1, 1))
             base.add_run(d, a, 1, "p", {
                 "status": "timeout" if falla else "ok", "cause": "limit" if falla else "",
-                "quality": {} if falla else {m: valor}, "folds_done": 5,
+                "quality": {} if falla else {m: valor}, "folds_done": 5}, env, 600, 8000)
+            base.add_timing(d, a, 1, "p", {
+                "status": "timeout" if falla else "ok", "cause": "limit" if falla else "",
                 "fit_cpu": filas * 1e-5 * (1 if a in (lineal, otro) else 20), "predict_cpu": 1e-4,
-                "speed": 1.0, "memory_mb": 10.0}, env, 600, 8000)
+                "speed": 1.0, "memory_mb": 10.0, "load": .1, "repeats": 3}, env, 600, 8000)
     return base

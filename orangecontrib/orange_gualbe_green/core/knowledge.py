@@ -54,12 +54,27 @@ _TABLES = {
         "protocol": "TEXT NOT NULL", "status": "TEXT NOT NULL", "cause": "TEXT NOT NULL",
         "message": "TEXT NOT NULL", "quality": "TEXT NOT NULL",
         "fold_quality": "TEXT NOT NULL", "folds_done": "INTEGER NOT NULL",
-        "fit_cpu": "REAL", "fit_wall": "REAL", "predict_cpu": "REAL", "predict_wall": "REAL",
-        "memory_mb": "REAL", "speed": "REAL", "time_limit": "REAL", "memory_limit": "REAL",
+        "time_limit": "REAL", "memory_limit": "REAL",
+        "environment": "INTEGER REFERENCES environments(id)", "created": "TEXT NOT NULL"},
+    # un entrenamiento con el primer pliegue, medido aparte y con el ordenador tranquilo
+    "timings": {
+        "id": "INTEGER PRIMARY KEY",
+        "dataset": "INTEGER NOT NULL REFERENCES datasets(id) ON DELETE CASCADE",
+        "algorithm": "TEXT NOT NULL", "version": "INTEGER NOT NULL",
+        "protocol": "TEXT NOT NULL", "status": "TEXT NOT NULL", "cause": "TEXT NOT NULL",
+        "message": "TEXT NOT NULL", "fit_cpu": "REAL", "fit_wall": "REAL",
+        "predict_cpu": "REAL", "predict_wall": "REAL", "memory_mb": "REAL",
+        "spread": "REAL",                  # mediana / mínimo - 1 de las repeticiones
+        "speed": "REAL", "load": "REAL",   # núcleos ocupados por otros programas
+        "repeats": "INTEGER NOT NULL", "workers": "INTEGER NOT NULL",
+        "clean": "INTEGER NOT NULL", "attempts": "INTEGER NOT NULL",
+        "time_limit": "REAL", "memory_limit": "REAL",
         "environment": "INTEGER REFERENCES environments(id)", "created": "TEXT NOT NULL"},
 }
-_REALS = ("fit_cpu", "fit_wall", "predict_cpu", "predict_wall", "memory_mb", "speed",
-          "time_limit", "memory_limit")
+_REALS = ("fit_cpu", "fit_wall", "predict_cpu", "predict_wall", "memory_mb", "spread", "speed",
+          "load")
+_LIMITS = ("time_limit", "memory_limit")
+_KEY = ("dataset", "algorithm", "version", "protocol")
 
 
 class KnowledgeError(LocalizedError):
@@ -117,7 +132,7 @@ class KnowledgeBase:
             db.execute("PRAGMA user_version = %d" % SCHEMA_VERSION)
             for table, columns in _TABLES.items():
                 extra = ", UNIQUE(dataset, algorithm, version, protocol)" \
-                    if table == "runs" else ""
+                    if table in ("runs", "timings") else ""
                 db.execute("CREATE TABLE %s (%s%s)" % (
                     table, ", ".join('"%s" %s' % c for c in columns.items()), extra))
             db.executemany("INSERT INTO meta VALUES (?, ?)",
@@ -200,24 +215,58 @@ class KnowledgeBase:
 
     def add_run(self, dataset, algorithm, version, protocol, result, environment_id,
                 time_limit, memory_limit):
-        """Guarda una medida; si ya había una igual, la sustituye."""
+        """Guarda la calidad de una pareja; si ya había una igual, la sustituye."""
+        with self._write() as db:
+            _insert(db, "runs", {
+                "dataset": dataset, "algorithm": algorithm, "version": version,
+                "protocol": protocol, "status": result["status"],
+                "cause": result.get("cause", ""), "message": result.get("message", ""),
+                "quality": _dump(result.get("quality", {})),
+                "fold_quality": json.dumps(result.get("fold_quality", {})),
+                "folds_done": int(result.get("folds_done", 0)), "time_limit": time_limit,
+                "memory_limit": memory_limit, "environment": environment_id, "created": now()})
+
+    def add_timing(self, dataset, algorithm, version, protocol, result, environment_id,
+                   time_limit, memory_limit):
+        """Guarda un tiempo y devuelve cuántas veces se ha medido ya.
+
+        Un tiempo contaminado no sustituye a uno limpio ni a otro con menos carga ajena.
+        """
         real = lambda k: (float(result[k]) if result.get(k) is not None
                           and math.isfinite(result[k]) else None)
+        row = {"dataset": dataset, "algorithm": algorithm, "version": version,
+               "protocol": protocol, "status": result["status"],
+               "cause": result.get("cause", ""), "message": result.get("message", ""),
+               **{k: real(k) for k in _REALS}, "repeats": int(result.get("repeats", 1)),
+               "workers": int(result.get("workers", 1)), "clean": int(result.get("clean", True)),
+               "attempts": 1, "time_limit": time_limit, "memory_limit": memory_limit,
+               "environment": environment_id, "created": now()}
         with self._write() as db:
-            db.execute(
-                "INSERT OR REPLACE INTO runs(dataset, algorithm, version, protocol, status, "
-                "cause, message, quality, fold_quality, folds_done, fit_cpu, fit_wall, "
-                "predict_cpu, predict_wall, memory_mb, speed, time_limit, memory_limit, "
-                "environment, created) VALUES (%s)" % ",".join("?" * 20),
-                (dataset, algorithm, version, protocol, result["status"],
-                 result.get("cause", ""), result.get("message", ""),
-                 _dump(result.get("quality", {})), json.dumps(result.get("fold_quality", {})),
-                 int(result.get("folds_done", 0)), *(real(k) for k in _REALS[:6]),
-                 time_limit, memory_limit, environment_id, now()))
+            old = db.execute("SELECT clean, load, attempts, time_limit FROM timings WHERE "
+                             "dataset = ? AND algorithm = ? AND version = ? AND protocol = ?",
+                             (dataset, algorithm, version, protocol)).fetchone()
+            if old is not None:
+                row["attempts"] = old[2] + 1
+                worse = not row["clean"] and (old[0] or (old[1] or 0) <= (row["load"] or 0))
+                if worse and old[3] >= time_limit:
+                    db.execute("UPDATE timings SET attempts = ? WHERE dataset = ? AND "
+                               "algorithm = ? AND version = ? AND protocol = ?",
+                               (row["attempts"], dataset, algorithm, version, protocol))
+                    return row["attempts"]
+            _insert(db, "timings", row)
+        return row["attempts"]
+
+    def timing(self, dataset, algorithm, version, protocol):
+        """El tiempo guardado de una pareja, como ``dict``, o ``None``."""
+        names = list(_TABLES["timings"])
+        found = self._read("SELECT %s FROM timings WHERE dataset = ? AND algorithm = ? AND "
+                           "version = ? AND protocol = ?" % ", ".join(names),
+                           (dataset, algorithm, version, protocol))
+        return dict(zip(names, found[0])) if found else None
 
     def run_status(self, dataset, algorithm, version, protocol):
-        """``(estado, límite de tiempo, límite de memoria)`` de una medida, o ``None``."""
-        found = self._read("SELECT status, time_limit, memory_limit FROM runs WHERE "
+        """``(estado, límite de tiempo, límite de memoria, causa)`` de una medida, o ``None``."""
+        found = self._read("SELECT status, time_limit, memory_limit, cause FROM runs WHERE "
                            "dataset = ? AND algorithm = ? AND version = ? AND protocol = ?",
                            (dataset, algorithm, version, protocol))
         return found[0] if found else None
@@ -260,6 +309,13 @@ class KnowledgeBase:
                 json.loads(r["fold_quality"])
         return out
 
+    def timings(self, dataset=None):
+        names = [n for n in _TABLES["timings"] if n != "id"]
+        return [dict(zip(names, r)) for r in self._read(
+            "SELECT %s FROM timings %s ORDER BY id" % (
+                ", ".join(names), "WHERE dataset = ?" if dataset is not None else ""),
+            (dataset,) if dataset is not None else ())]
+
     def summary(self):
         """Cobertura, diversidad y fallos, para enseñarlos."""
         out = {"name": self.name, "datasets": {}, "families": {}, "runs": {}, "failures": []}
@@ -271,8 +327,12 @@ class KnowledgeBase:
             {"algorithm": a, "status": s, "cause": c, "runs": n} for a, s, c, n in self._read(
                 "SELECT algorithm, status, cause, COUNT(*) AS n FROM runs WHERE status != 'ok'"
                 " GROUP BY algorithm, status, cause ORDER BY n DESC")]
+        # lo que ha costado validar, con el tiempo limpio de cada entrenamiento
         out["cpu_hours"] = (self._read(
-            "SELECT SUM((fit_cpu + predict_cpu) * folds_done) FROM runs")[0][0] or 0) / 3600
+            "SELECT SUM((t.fit_cpu + t.predict_cpu) * r.folds_done) FROM runs r JOIN timings t "
+            "USING (dataset, algorithm, version, protocol)")[0][0] or 0) / 3600
+        out["timings"], out["doubtful_timings"] = (v or 0 for v in self._read(
+            "SELECT COUNT(*), SUM(clean = 0) FROM timings")[0])
         return out
 
     def near_duplicates(self, threshold=.8):
@@ -317,6 +377,12 @@ class KnowledgeBase:
         finally:
             out.close()
         os.replace(tmp, path)
+
+
+def _insert(db, table, row, verb="REPLACE"):
+    db.execute('INSERT OR %s INTO %s(%s) VALUES (%s)' % (
+        verb, table, ", ".join('"%s"' % k for k in row), ",".join("?" * len(row))),
+        list(row.values()))
 
 
 def _connect(path, read_only=False):
@@ -424,9 +490,16 @@ def _copy(db, out, lock=None):
                     "protocol = ? AND status != 'ok' AND ? = 'ok'",
                     (values["dataset"], values["algorithm"], values["version"],
                      values["protocol"], values["status"]))
-                target.execute("INSERT OR IGNORE INTO runs(%s) VALUES (%s)" % (
-                    ", ".join(run_columns), ",".join("?" * len(run_columns))),
-                    [values[c] for c in run_columns])
+                _insert(target, "runs", values, "IGNORE")
+            time_columns = [c for c in _TABLES["timings"] if c != "id"]
+            for row in db.execute("SELECT %s FROM timings" % ", ".join(time_columns)):
+                values = _timing_row(dict(zip(time_columns, row)), ids, env_ids)
+                # y un tiempo limpio, a uno contaminado
+                target.execute(
+                    "DELETE FROM timings WHERE dataset = ? AND algorithm = ? AND version = ? "
+                    "AND protocol = ? AND clean = 0 AND ? = 1",
+                    [values[k] for k in _KEY] + [values["clean"]])
+                _insert(target, "timings", values, "IGNORE")
 
 
 def _bad():
@@ -484,7 +557,8 @@ def _dataset_row(d):
     return d
 
 
-def _run_row(r, ids, env_ids):
+def _pair_row(r, ids, env_ids, reals):
+    """Lo común a las medidas de calidad y de tiempo."""
     if r["dataset"] not in ids or r["status"] not in STATUSES:
         raise _bad()
     r["dataset"] = ids[r["dataset"]]
@@ -493,10 +567,23 @@ def _run_row(r, ids, env_ids):
                      ("message", 5000)):
         _text(r[k], limit)
     _whole(r["version"], 1, 10 ** 6)
-    _whole(r["folds_done"])
-    for k in _REALS:
+    for k in reals:
         if not _number(r[k]) or (r[k] is not None and r[k] < 0):
             raise _bad()
+    return r
+
+
+def _timing_row(r, ids, env_ids):
+    r = _pair_row(r, ids, env_ids, _REALS + _LIMITS)
+    for k in ("repeats", "workers", "attempts"):
+        _whole(r[k], 1, 10 ** 6)
+    _whole(r["clean"], 0, 1)
+    return r
+
+
+def _run_row(r, ids, env_ids):
+    r = _pair_row(r, ids, env_ids, _LIMITS)
+    _whole(r["folds_done"])
     quality = _json(r["quality"], dict)
     if not set(quality) <= set(LABELS) or not all(
             _number(v) and (v is None or -1.000001 <= v <= 1.000001)
@@ -527,7 +614,9 @@ def training_data(bases, task, landmarks=None):
     found = {}
     for base in bases:
         runs = {}
+        clock = {tuple(t[k] for k in _KEY): t for t in base.timings()}
         for r in base.runs():
+            r["timing"] = clock.get(tuple(r[k] for k in _KEY))
             if r["algorithm"] in known and r["version"] == known[r["algorithm"]].version:
                 runs.setdefault(r["dataset"], {}).setdefault(r["protocol"], []).append(r)
         for d in base.datasets(task):
@@ -553,8 +642,9 @@ def training_data(bases, task, landmarks=None):
             j = names.index(r["algorithm"])
             # rechazado por los límites no es un fallo: no se llegó a intentar
             failed[i, j] = r["status"] not in ("ok", "refused")
-            if r["fit_cpu"] is not None and r["predict_cpu"] is not None:
-                seconds[i, j] = max((r["fit_cpu"] + r["predict_cpu"]) * (r["speed"] or 1), 1e-5)
+            t = r["timing"]
+            if t is not None and t["fit_cpu"] is not None and t["predict_cpu"] is not None:
+                seconds[i, j] = max((t["fit_cpu"] + t["predict_cpu"]) * (t["speed"] or 1), 1e-5)
             if r["status"] == "ok":
                 for m in metrics:
                     v = r["quality"].get(m)

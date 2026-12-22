@@ -3,9 +3,18 @@
 # Part of orange_gualbe_green. See the LICENSE and NOTICE files for details.
 """Experimentos: mide los algoritmos en los conjuntos y lo guarda en una base.
 
-Cada pareja conjunto × algoritmo se mide en su propio proceso, con un solo hilo y límites de
-tiempo y de memoria: un fallo no afecta a los demás y su causa queda guardada. Cada resultado
-se escribe en cuanto termina, así que parar y seguir otro día no pierde nada.
+Se hace en dos fases, porque piden cosas contrarias:
+
+1. **Tiempos y memoria**, con el ordenador tranquilo y pocos procesos a la vez. Varios
+   procesos a la vez se frenan entre sí (frecuencia, caché y memoria) aunque sobren núcleos.
+   Se vigila la CPU que gastan los demás programas y se repite lo que sale contaminado.
+2. **Calidad**, con la validación cruzada completa y todos los núcleos. Sus tiempos no se
+   guardan: qué algoritmos se quedan fuera por tardar se decide con los de la fase 1, así
+   que un fallo no depende de lo ocupado que esté el ordenador.
+
+Cada pareja conjunto × algoritmo va en su propio proceso, con un solo hilo: un fallo no afecta
+a los demás y su causa queda guardada. Cada resultado se escribe en cuanto termina, así que
+parar y seguir otro día no pierde nada.
 """
 import hashlib
 import json
@@ -21,22 +30,20 @@ from typing import Callable, Optional
 
 import numpy as np
 
-from . import _worker
+from . import _worker, speed
 from .algorithms import Profile, algorithms, get
-from .cancel import Cancelled
+from .cancel import Cancelled, check
 from .dataset import CLASSIFICATION, DatasetError, prepare, target
+from .load import LoadMonitor, psutil
 from .metafeatures import extract
 from .process import spawn, sysctl
 from .similarity import fingerprint, sketch
 
-PROTOCOL_VERSION = 1
+PROTOCOL_VERSION = 2
 STATUSES = ("ok", "timeout", "memory", "error", "crash", "refused")
+TIME, QUALITY = "time", "quality"
 LOAD_SECONDS = 120        # margen para arrancar y leer los datos, aparte del límite
-
-try:
-    import psutil
-except ImportError:       # no es dependencia de Orange, aunque sus instaladores la llevan
-    psutil = None
+SLOWER = .92              # velocidad, respecto a la habitual, por debajo de la que se repite
 
 
 @dataclass(frozen=True)
@@ -45,9 +52,13 @@ class Config:
     repeats: int = 0               # 0 = según las filas: 3 con menos de 500, 2 con menos de 1500
     max_rows: int = 50_000
     seed: int = 0
-    time_limit: float = 600.0      # segundos para toda la validación de un algoritmo
+    time_limit: float = 600.0      # segundos de CPU para toda la validación de un algoritmo
     memory_limit_mb: float = 8192.0
-    workers: int = 0               # 0 = automático
+    workers: int = 0               # procesos a la vez al medir la calidad; 0 = automático
+    time_workers: int = 0          # ídem al medir tiempos; 0 = automático
+    max_load: float = 1.0          # núcleos que otros pueden ocupar sin estropear un tiempo
+    idle_wait: float = 60.0        # segundos que se espera a que el ordenador se calme
+    attempts: int = 3              # veces que se mide, como mucho, un tiempo contaminado
 
     @property
     def protocol(self):
@@ -58,6 +69,10 @@ class Config:
 
     def repeats_for(self, rows):
         return self.repeats or (3 if rows < 500 else 2 if rows < 1500 else 1)
+
+    def fits(self, rows):
+        """Entrenamientos de una validación completa."""
+        return self.folds * self.repeats_for(rows)
 
 
 @dataclass
@@ -71,12 +86,13 @@ class Item:
 
 @dataclass
 class Event:
-    kind: str                      # dataset | started | result | dataset_error
-    dataset: str
+    kind: str                      # phase | dataset | started | result | waiting | dataset_error
+    dataset: str = ""
     algorithm: str = ""
     result: Optional[dict] = None
     message: object = ""
-    done: int = 0                  # mediciones acabadas
+    phase: str = ""                # time | quality
+    done: int = 0                  # mediciones acabadas en esta fase
     known: int = 0                 # mediciones conocidas hasta ahora
 
 
@@ -90,11 +106,22 @@ def performance_cores():
 
 
 def default_workers():
-    """Deja un núcleo libre y unos 2 GB por proceso."""
+    """Para la calidad: deja un núcleo libre y unos 2 GB por proceso."""
     n = max(performance_cores() - 1, 1)
     if psutil is not None:
         n = min(n, max(int(psutil.virtual_memory().total / 2 ** 30 * .7 / 2), 1))
     return n
+
+
+def default_time_workers():
+    """Para los tiempos: uno por cada seis núcleos rápidos.
+
+    Piloto en un M4 Max (12 rápidos), con 36 parejas y frente a medirlas solas: la CPU sale un
+    2 % mayor con 2 procesos, un 5 % con 4 y un 10 % con 11, y más cuanto más dura el ajuste.
+    Corregida con la velocidad, con 2 queda en un 1 % sin sesgo, lo mismo que repetir la
+    medida; con 4 ya queda sesgo en los largos. Véase ``assets/piloto_tiempos.py``.
+    """
+    return max(performance_cores() // 6, 1)
 
 
 def make_folds(y, task, folds, repeats, seed):
@@ -120,13 +147,15 @@ _ONE_THREAD = {k: "1" for k in (
 
 
 class _Process:
-    def __init__(self, prepared, algorithm, config):
-        self.prepared, self.algorithm = prepared, algorithm
-        self.limit, self.memory = config.time_limit, config.memory_limit_mb
+    """Una medición en marcha. ``cap``: segundos de CPU a partir de los que se corta."""
+
+    def __init__(self, prepared, algorithm, config, mode, cap):
+        self.prepared, self.algorithm, self.mode = prepared, algorithm, mode
+        self.cap, self.memory = cap, config.memory_limit_mb
         self.folder = tempfile.mkdtemp(prefix="run-", dir=prepared.folder)
-        job = {"data": prepared.folder, "folder": self.folder, "task": prepared.task,
-               "algorithm": algorithm.key, "seed": config.seed, "parent": os.getpid(),
-               "time_limit": config.time_limit}
+        job = {"mode": mode, "data": prepared.folder, "folder": self.folder,
+               "task": prepared.task, "algorithm": algorithm.key, "seed": config.seed,
+               "parent": os.getpid(), "budget": config.time_limit / config.fits(prepared.rows)}
         path = os.path.join(self.folder, "job.json")
         _worker.write_json(path, job)
         self.log = open(os.path.join(self.folder, "log.txt"), "wb")
@@ -134,6 +163,7 @@ class _Process:
             [sys.executable, "-c", _BOOT, json.dumps([p for p in sys.path if p]), path],
             env={**os.environ, **_ONE_THREAD}, stdout=self.log, stderr=self.log)
         self.born, self.started, self.peak, self.base = time.monotonic(), None, 0.0, None
+        self.cpu_start = 0.0
         try:
             self.watch = psutil.Process(self.process.pid) if psutil is not None else None
         except psutil.Error:
@@ -144,28 +174,37 @@ class _Process:
         code = self.process.poll()
         if code is not None:
             return self._finished(code)
-        now = time.monotonic()
+        now, first = time.monotonic(), False
         if self.started is None and os.path.exists(os.path.join(self.folder, "started.json")):
-            self.started = now
+            self.started, first = now, True
+        rss, cpu = 0.0, now - self.born
         if self.watch is not None:
             try:
                 rss = self.watch.memory_info().rss / 2 ** 20
+                cpu = sum(self.watch.cpu_times()[:2])
             except psutil.Error:
-                rss = 0.0
-            self.peak = max(self.peak, rss)
-            if self.started is not None and self.base is None:
-                self.base = rss
-            if rss > self.memory:
-                return self._killed("memory", "limit")
-        if self.started is not None and now - self.started > self.limit:
-            return self._killed("timeout", "limit")
-        if self.started is None and now - self.born > LOAD_SECONDS:
-            return self._killed("timeout", "loading")
+                return None                       # acaba de terminar: se ve en la próxima
+        self.peak = max(self.peak, rss)
+        if first:
+            self.base, self.cpu_start = rss, cpu
+        if rss > self.memory:
+            return self._killed("memory", "limit")
+        if self.started is None:
+            return self._killed("timeout", "loading") if now - self.born > LOAD_SECONDS else None
+        used = cpu - self.cpu_start
+        if used > self.cap:
+            if self.mode == QUALITY:
+                return self._killed("timeout", "stuck")
+            # se sabe que habría tardado más: vale como cota inferior
+            return self._killed("timeout", "limit", fit_cpu=used, predict_cpu=0.0)
+        if now - self.started > 10 * self.cap + LOAD_SECONDS:
+            return self._killed("timeout", "stalled")
         return None
 
-    def _killed(self, status, cause):
+    def _killed(self, status, cause, **extra):
         self.stop()
-        extra = {"memory_mb": max(self.peak - (self.base or 0), 0)} if self.peak else {}
+        if self.peak:
+            extra["memory_mb"] = max(self.peak - (self.base or 0), 0)
         return {"status": status, "cause": cause, **extra}
 
     def _finished(self, code):
@@ -203,7 +242,7 @@ class _Ready:
         self.profile = Profile.of(ready.table)
         self.folder = tempfile.mkdtemp(prefix="data-", dir=root)
         _worker.save_table(ready.table, self.folder)
-        rows = len(ready.table)
+        rows = self.rows = len(ready.table)
         np.save(os.path.join(self.folder, "folds.npy"), make_folds(
             target(ready.table), ready.task, config.folds, config.repeats_for(rows),
             config.seed), allow_pickle=False)
@@ -212,8 +251,138 @@ class _Ready:
 
 # -- ejecución ------------------------------------------------------------------------
 
-def run(base, items, config=None, only=None, on_event=None, should_stop=None, retry=False):
-    """Mide ``items`` y guarda cada resultado en ``base``. Devuelve cuántos ha medido.
+class _Pool:
+    """Reparte las mediciones de una fase entre los procesos.
+
+    ``plan(ready)`` devuelve ``[(algoritmo, tope de CPU)]`` de cada conjunto, y
+    ``finish(ready, algoritmo, resultado)`` recibe cada medida. Al medir tiempos, leer un
+    conjunto ocupa el sitio de una medición: también gasta CPU.
+    """
+
+    def __init__(self, config, mode, workers, plan, finish, event, should_stop=None):
+        self.config, self.mode, self.workers = config, mode, workers
+        self.plan, self.finish, self.event = plan, finish, event
+        self.should_stop = should_stop
+        self.monitor = LoadMonitor()
+        self.queue, self.running, self.waiting = deque(), [], None
+
+    def execute(self, items):
+        items, loading, exhausted = iter(items), None, False
+        root = tempfile.mkdtemp(prefix="orange-green-")
+        loader = ThreadPoolExecutor(1)
+        exclusive = self.mode == TIME
+        try:
+            while True:
+                check(self.should_stop)
+                self._sample()
+                if loading is not None and loading[1].done():
+                    self._loaded(*loading)
+                    loading = None
+                while self.queue and self._room(exclusive and loading is not None):
+                    ready, algorithm, cap = self.queue.popleft()
+                    process = _Process(ready, algorithm, self.config, self.mode, cap)
+                    self.running.append(process)
+                    self.event("started", ready.item.name, algorithm=algorithm.key)
+                if loading is None and not exhausted and len(self.queue) < self.workers and (
+                        not exclusive or len(self.running) < self.workers):
+                    item = next(items, None)
+                    exhausted = item is None
+                    if item is not None:
+                        loading = (item, loader.submit(_Ready, item, self.config, root))
+                for process in list(self.running):
+                    self._collect(process)
+                if exhausted and loading is None and not self.queue and not self.running:
+                    return
+                time.sleep(.05 if exclusive else .03)
+        finally:
+            for process in self.running:
+                process.stop()
+            self.running.clear()
+            loader.shutdown(wait=True, cancel_futures=True)
+            shutil.rmtree(root, ignore_errors=True)
+
+    def _sample(self, force=False):
+        if self.mode == TIME:
+            self.monitor.sample([p.watch for p in self.running if p.watch is not None], force)
+
+    def _loaded(self, item, future):
+        try:
+            ready = future.result()
+            chosen = self.plan(ready)
+        except Cancelled:
+            raise
+        except DatasetError as e:
+            self.event("dataset_error", item.name, message=e.message)
+            return
+        except Exception as e:  # pylint: disable=broad-except
+            self.event("dataset_error", item.name, message="%s: %s" % (
+                type(e).__name__, " ".join(str(e).split())[:300]))
+            return
+        self.event("dataset", item.name)
+        ready.left = len(chosen)
+        self.queue.extend((ready, a, cap) for a, cap in chosen)
+        if not chosen:
+            shutil.rmtree(ready.folder, ignore_errors=True)
+
+    def _room(self, loading):
+        if len(self.running) + loading >= self.workers or not _memory_free(self.config,
+                                                                           self.running):
+            return False
+        if self.mode != TIME:
+            return True
+        if not self.monitor.ready:
+            return False
+        load = self.monitor.cores()
+        if not load > self.config.max_load:           # también si no se sabe
+            self.waiting = None
+            return True
+        now = time.monotonic()
+        if self.waiting is None:
+            self.waiting = now
+            self.event("waiting", message=round(load, 2))
+        return now - self.waiting > self.config.idle_wait
+
+    def _collect(self, process):
+        result = process.poll()
+        if result is None:
+            return
+        self._sample(force=True)
+        self.running.remove(process)
+        if self.mode == TIME:
+            result["load"] = self.monitor.cores(process.started or process.born)
+        ready = process.prepared
+        self.finish(ready, process.algorithm, result)
+        shutil.rmtree(process.folder, ignore_errors=True)
+        ready.left -= 1
+        if not ready.left:
+            shutil.rmtree(ready.folder, ignore_errors=True)
+
+
+class _Usual:
+    """Velocidad habitual del ordenador, para reconocer las medidas lentas."""
+
+    def __init__(self):
+        self.seen = deque(maxlen=100)
+        self.first = max(speed.measure() for _ in range(3))
+
+    def value(self):
+        return float(np.median(self.seen)) if len(self.seen) >= 20 else self.first
+
+    def clean(self, result, max_load):
+        """¿Es de fiar un tiempo? Los fallos que no dependen del reloj siempre lo son."""
+        if result["status"] not in ("ok", "timeout"):
+            return True
+        fast = result.get("speed")
+        ok = not result.get("load", 0) > max_load and (
+            fast is None or fast >= SLOWER * self.value())
+        if fast is not None:
+            self.seen.append(fast)
+        return bool(ok)
+
+
+def run(base, items, config=None, only=None, on_event=None, should_stop=None, retry=False,
+        phases=(TIME, QUALITY)):
+    """Mide ``items`` y guarda cada resultado en ``base``. Devuelve cuántas mediciones ha hecho.
 
     ``only``: claves de algoritmos (por defecto, todos los de la tarea). ``retry``: repite
     también los fallos. Lo que ya está medido con el mismo protocolo no se repite; un fallo
@@ -222,94 +391,141 @@ def run(base, items, config=None, only=None, on_event=None, should_stop=None, re
     Se llama desde un hilo propio. Si ``should_stop`` devuelve ``True``, mata los procesos
     en marcha y lanza ``Cancelled``; lo ya guardado se conserva.
     """
-    config = config or Config()
-    workers = config.workers or default_workers()
-    emit = on_event or (lambda event: None)
-    items = iter(items)
-    queue, running = deque(), []
-    state = {"done": 0, "known": 0}
-    environment = base.environment_id()
-    root = tempfile.mkdtemp(prefix="orange-green-")
-    loader = ThreadPoolExecutor(1)
-    loading, exhausted = None, False
+    config, items = config or Config(), list(items)
+    total = 0
+    for phase in phases:
+        step = _Phase(base, config, only, on_event, should_stop, retry, phase)
+        total += step.times(items) if phase == TIME else step.quality(items)
+    return total
 
-    def event(kind, dataset, **more):
-        emit(Event(kind, dataset, done=state["done"], known=state["known"], **more))
 
-    def plan(ready):
-        dataset = base.add_dataset(
-            name=ready.item.name, family=ready.item.family, task=ready.task,
+class _Phase:
+    def __init__(self, base, config, only, on_event, should_stop, retry, phase):
+        self.base, self.config, self.only, self.retry = base, config, only, retry
+        self.on_event, self.should_stop, self.phase = on_event, should_stop, phase
+        self.done = self.known = 0
+        self.environment = base.environment_id()
+        self.event("phase")
+
+    def event(self, kind, dataset="", **more):
+        if self.on_event is not None:
+            self.on_event(Event(kind, dataset, phase=self.phase, done=self.done,
+                                known=self.known, **more))
+
+    def _dataset(self, ready):
+        item = ready.item
+        ready.id = self.base.add_dataset(
+            name=item.name, family=item.family, task=ready.task,
             fingerprint=ready.fingerprint, sketch=ready.sketch, meta=ready.meta,
             profile=ready.profile, original_rows=ready.original_rows, notes=ready.notes,
-            info=ready.item.info)
-        for a in algorithms(ready.task):
-            if only is not None and a.key not in only:
-                continue
-            old = base.run_status(dataset, a.key, a.version, config.protocol)
-            if old is not None and not _repeat(old, config, retry):
-                continue
-            state["known"] += 1
-            refusal = a.refusal(ready.profile)
-            if refusal is not None:
-                save(dataset, ready, a, {"status": "refused", "cause": "limit",
-                                         "message": str(refusal)})
-                continue
-            queue.append((dataset, ready, a))
-            ready.left += 1
-        event("dataset", ready.item.name)
-        if not ready.left:
-            shutil.rmtree(ready.folder, ignore_errors=True)
+            info=item.info)
+        return [a for a in algorithms(ready.task) if self.only is None or a.key in self.only]
 
-    def save(dataset, ready, algorithm, result):
-        base.add_run(dataset, algorithm.key, algorithm.version, config.protocol, result,
-                     environment, config.time_limit, config.memory_limit_mb)
-        state["done"] += 1
-        event("result", ready.item.name, algorithm=algorithm.key, result=result)
+    def _pool(self, workers, plan, finish):
+        return _Pool(self.config, self.phase, workers, plan, finish, self.event,
+                     self.should_stop)
 
-    try:
-        while True:
-            if should_stop is not None and should_stop():
-                raise Cancelled()
-            if loading is None and not exhausted and len(queue) < workers:
-                item = next(items, None)
-                exhausted = item is None
-                if item is not None:
-                    loading = (item, loader.submit(_Ready, item, config, root))
-            if loading is not None and loading[1].done():
-                item, future = loading
-                loading = None
-                try:
-                    plan(future.result())
-                except Cancelled:
-                    raise
-                except DatasetError as e:
-                    event("dataset_error", item.name, message=e.message)
-                except Exception as e:  # pylint: disable=broad-except
-                    event("dataset_error", item.name, message="%s: %s" % (
-                        type(e).__name__, " ".join(str(e).split())[:300]))
-            while queue and len(running) < workers and _memory_free(config, running):
-                dataset, ready, a = queue.popleft()
-                running.append((dataset, _Process(ready, a, config)))
-                event("started", ready.item.name, algorithm=a.key)
-            for entry in list(running):
-                dataset, process = entry
-                result = process.poll()
-                if result is None:
+    # - tiempos -
+    def times(self, items):
+        config, usual = self.config, _Usual()
+        workers = config.time_workers or default_time_workers()
+        doubtful = {}
+
+        def plan(ready):
+            out = []
+            for a in self._dataset(ready):
+                old = self.base.timing(ready.id, a.key, a.version, config.protocol)
+                if a.refusal(ready.profile) is None and self._time_missing(old):
+                    out.append((a, 1.5 * config.time_limit / config.fits(ready.rows) + 1))
+            self.known += len(out)
+            return out
+
+        def finish(ready, a, result):
+            result["clean"] = usual.clean(result, config.max_load)
+            result["workers"] = workers
+            attempts = self.base.add_timing(ready.id, a.key, a.version, config.protocol, result,
+                                            self.environment, config.time_limit,
+                                            config.memory_limit_mb)
+            if not result["clean"] and attempts < config.attempts:
+                doubtful[id(ready.item)] = ready.item
+            self.done += 1
+            self.event("result", ready.item.name, algorithm=a.key, result=result)
+
+        # lo contaminado se repite al final, cuando lo que estorbaba puede haber pasado
+        while items:
+            self._pool(workers, plan, finish).execute(items)
+            items = list(doubtful.values())
+            doubtful.clear()
+        return self.done
+
+    def _time_missing(self, old):
+        if old is None:
+            return True
+        if not old["clean"] and old["attempts"] < self.config.attempts:
+            return True
+        return _repeat((old["status"], old["time_limit"], old["memory_limit"]), self.config,
+                       self.retry)
+
+    # - calidad -
+    def quality(self, items):
+        config = self.config
+
+        def plan(ready):
+            out = []
+            for a in self._dataset(ready):
+                old = self.base.run_status(ready.id, a.key, a.version, config.protocol)
+                t = self.base.timing(ready.id, a.key, a.version, config.protocol)
+                # se descartó por un tiempo contaminado que ya se ha vuelto a medir bien
+                forgiven = old is not None and old[0] == "timeout" and old[3] != "stuck" \
+                    and t is not None and t["status"] == "ok"
+                if old is not None and not forgiven and not _repeat(old[:3], config, self.retry):
                     continue
-                running.remove(entry)
-                save(dataset, process.prepared, process.algorithm, result)
-                shutil.rmtree(process.folder, ignore_errors=True)
-                process.prepared.left -= 1
-                if not process.prepared.left:
-                    shutil.rmtree(process.prepared.folder, ignore_errors=True)
-            if exhausted and loading is None and not queue and not running:
-                return state["done"]
-            time.sleep(.03)
-    finally:
-        for _, process in running:
-            process.stop()
-        loader.shutdown(wait=True, cancel_futures=True)
-        shutil.rmtree(root, ignore_errors=True)
+                self.known += 1
+                refusal = a.refusal(ready.profile)
+                if refusal is not None:
+                    finish(ready, a, {"status": "refused", "cause": "limit",
+                                      "message": str(refusal)})
+                    continue
+                if t is not None and t["status"] != "ok":
+                    finish(ready, a, {k: t[k] for k in ("status", "cause", "message")})
+                    continue
+                # solo es una red por si algo se atasca: el límite ya se ha aplicado
+                expected = config.time_limit if t is None else \
+                    (t["fit_cpu"] + t["predict_cpu"]) * config.fits(ready.rows)
+                out.append((a, 5 * expected + 60))
+            return out
+
+        def finish(ready, a, result):
+            self.base.add_run(ready.id, a.key, a.version, config.protocol, result,
+                              self.environment, config.time_limit, config.memory_limit_mb)
+            self.done += 1
+            self.event("result", ready.item.name, algorithm=a.key, result=result)
+
+        self._pool(config.workers or default_workers(), plan, finish).execute(items)
+        return self.done
+
+
+def time_pairs(items, pairs, config=None, workers=1, on_result=None, should_stop=None,
+               on_event=None):
+    """Mide el tiempo de unas parejas concretas sin guardarlo en ninguna base.
+
+    ``pairs``: ``{nombre del conjunto: [claves]}``. ``on_result(nombre, clave, resultado)``.
+    Sirve para comprobar si las medidas se repiten.
+    """
+    config = config or Config()
+
+    def plan(ready):
+        return [(get(ready.task, k), 1.5 * config.time_limit / config.fits(ready.rows) + 1)
+                for k in pairs[ready.item.name]]
+
+    def finish(ready, a, result):
+        on_result(ready.item.name, a.key, dict(result, rows=ready.rows))
+
+    def event(kind, dataset="", **more):
+        if on_event is not None:
+            on_event(Event(kind, dataset, phase=TIME, **more))
+
+    _Pool(config, TIME, workers, plan, finish, event, should_stop).execute(items)
 
 
 def _repeat(old, config, retry):
@@ -334,4 +550,5 @@ def describe(config):
     return asdict(config)
 
 
-__all__ = ["Config", "Event", "Item", "STATUSES", "default_workers", "get", "make_folds", "run"]
+__all__ = ["Config", "Event", "Item", "STATUSES", "default_time_workers", "default_workers",
+           "get", "make_folds", "run", "time_pairs"]

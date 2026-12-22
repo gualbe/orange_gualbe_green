@@ -48,7 +48,8 @@ b.export(copia)
 k3, b3 = s.import_knowledge(copia, "Importada")
 check(b3._counts() == b._counts() and b3.name == "Importada", "exportar e importar")
 check(b3.features(1).values == b.features(1).values, "las meta-características llegan iguales")
-check([x[0] for x in s.knowledge_bases()] == ["importada", "mi-base-n", "mi-base-n-2"], "lista")
+check([x[0] for x in s.knowledge_bases()] == ["factory", "importada", "mi-base-n", "mi-base-n-2"],
+      "lista, con la de fábrica primero")
 b3.close()
 s.delete_knowledge(k3)
 

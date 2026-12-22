@@ -31,9 +31,10 @@ METRICS = {
 }
 PRIMARY = {t: m[0] for t, m in METRICS.items()}
 
-# Las referencias baratas compensan en regresión (la pérdida del primero baja de 0,025 a
-# 0,018 en los 498 conjuntos del TFG, por familias) y no en clasificación (0,0295 y 0,0302).
-DEFAULT_LANDMARKS = {CLASSIFICATION: False, REGRESSION: True}
+# Las referencias baratas (landmarkers) no compensan con la base de fábrica: la pérdida del
+# primero pasa de 0,0302 a 0,0307 en clasificación y de 0,0232 a 0,0257 en regresión, y la
+# del trío, de 0,0109 a 0,0107 y de 0,0083 a 0,0073. Se guardan en la base y se pueden pedir.
+DEFAULT_LANDMARKS = {CLASSIFICATION: False, REGRESSION: False}
 
 MIN_DATASETS = 20
 MIN_FAMILIES = 5

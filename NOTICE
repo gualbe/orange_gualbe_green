@@ -93,5 +93,11 @@ J. Grealey and M. Inouye (2021), "Green Algorithms: Quantifying the Carbon
 Footprint of Computation", Advanced Science 8(12):2100707,
 doi:10.1002/advs.202100707.
 
-Datasets are never included: they are downloaded, when the user asks for it,
+- The built-in knowledge base and recommendation model (factory/): results
+  measured by the author of this add-on on 387 public datasets from OpenML,
+  PMLB and the UCI repository. They hold, for each dataset, its name, source,
+  licence, summary statistics and the scores and times of the algorithms, but
+  none of its rows. Each dataset keeps its own licence, recorded in the base.
+
+Datasets themselves are never included: they are downloaded, when the user asks for it,
 from OpenML, PMLB or the UCI repository, each under its own licence.

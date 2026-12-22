@@ -455,8 +455,12 @@ class Store:
 
 
 def train(bases, tasks=None, landmarks=None, validate_with=10, seed=0, progress=None,
-          should_stop=None, **params):
-    """Entrena y valida un ``Recommender`` con las tareas que las bases permitan."""
+          should_stop=None, repeats=1, **params):
+    """Entrena y valida un ``Recommender`` con las tareas que las bases permitan.
+
+    ``validate_with`` son los pliegues de la validación (0: sin validar) y ``repeats``, las
+    veces que se repite con otra partición.
+    """
     from .cancel import check
     from .knowledge import training_data
     from .validation import fit, validate
@@ -471,7 +475,8 @@ def train(bases, tasks=None, landmarks=None, validate_with=10, seed=0, progress=
             model = fit(data, seed=seed, **params)
             if validate_with:
                 reports[task] = validate(data, folds=validate_with, seed=seed, progress=step,
-                                         should_stop=should_stop, **params)[0].as_dict()
+                                         should_stop=should_stop, repeats=repeats,
+                                         **params)[0].as_dict()
             out[task] = model
         except ModelError as e:
             last = e

@@ -47,9 +47,9 @@ Petición 2026-12-15-green-alta (ficha en `../orange-hub/peticiones/`):
 ## Fases
 
 1. Motor sin interfaz, conectores y propuesta de catálogo (hecha y verificada).
-2. Con el catálogo aprobado (15-12-2026): descarga, experimentos y modelo de fábrica. Reiniciada
-   desde cero el 22-12-2026 con el protocolo 2: los tiempos de la primera pasada estaban
-   contaminados. Nada de `fabrica-contaminada-2026-12-15.greenkb` se usa.
+2. Con el catálogo aprobado (15-12-2026): descarga, experimentos y modelo de fábrica (hecha el
+   22-12-2026, desde cero y con el protocolo 2: los tiempos de la primera pasada estaban
+   contaminados). Nada de `fabrica-contaminada-2026-12-15.greenkb` se usa.
 3. Los seis widgets, ayuda y README en los dos idiomas.
 4. Publicación de la 0.1.0.
 
@@ -88,13 +88,20 @@ Detalles que importan:
   comparan en segundos del ordenador de referencia (`speed.REFERENCE`, un M4 Max). La corrección
   es necesaria: quita el sesgo que deja la carga.
 - Los tres algoritmos de `portfolio` no son los tres primeros del ranking, sino los que mejor se
-  complementan: en los datos del TFG la pérdida baja de 0,0141 a 0,0097 en clasificación y de
-  0,0107 a 0,0031 en regresión, y «siempre los mismos tres» se queda en 0,0169 y 0,0051.
+  complementan.
+- **Qué puede prometer el modelo de fábrica** (validación por familias, 5 particiones; pérdida de
+  MCC o R² frente al mejor de cada conjunto; widget, ayuda y README deben decir esto y no más):
+  clasificación, el primero 0,0302 frente a 0,0355 de «siempre xgboost» (mejora de 0,0013 a 0,0101)
+  y el trío 0,0109 frente a 0,0136 (de 0,0007 a 0,0049): mejora clara pero pequeña. Regresión, 0,0232
+  frente a 0,0244 de «siempre catboost» y 0,0083 frente a 0,0095: sin diferencia demostrada. En
+  las dos, lo que se destaca es el trío: pierde alrededor de un tercio que el primero.
+- En la validación, la referencia fija juega con las reglas del modelo: si los límites rechazaron
+  su algoritmo en un conjunto, usa el siguiente. Antes pagaba la peor pérdida y nuestra ventaja en
+  clasificación parecía casi el doble.
 - El encogimiento hacia «siempre lo mismo» (`prior`) se elige con validación interna: con pocos
   conjuntos el modelo iguala la referencia en vez de empeorarla.
-- Las referencias baratas (landmarkers) solo las usa por defecto el modelo de regresión: en
-  clasificación no mejoran nada (`DEFAULT_LANDMARKS`). Se guardan siempre en la base; con la base
-  nueva hay que volver a comprobarlo.
+- Las referencias baratas (landmarkers) no se usan por defecto (`DEFAULT_LANDMARKS`): con la base
+  de fábrica no mejoran nada claro. Se guardan siempre en la base.
 - QDA se quitó del registro: falla en cuanto una clase tiene menos filas que columnas.
 - La carpeta de datos es la de Orange **sin versión**: actualizar Orange no pierde nada.
 - Importar: nada de pickle, y nunca se usa el archivo ajeno directamente. Cualquier campo nuevo
@@ -106,7 +113,10 @@ Detalles que importan:
 |---|---|---|
 | Ejemplo | `owejemplo.py` / `OWEjemplo` | Widget de la plantilla: se quita en la fase 3. |
 
-Base de fábrica: `assets/construir_base.py todo` (reanudable; `estado` dice por dónde va). Los
+Base de fábrica: `assets/construir_base.py todo` (reanudable; `estado` dice por dónde va), y luego
+`paquete`, que la copia con el modelo a `orangecontrib/orange_gualbe_green/factory/` (8 MB, 2,8
+comprimidos). Si cambian el modelo o la validación: `modelo` y `paquete`, sin volver a medir. Si
+cambian las meta-características o la `version` de un algoritmo, hay que volver a medir. Los
 datos están en `~/Library/Caches/orange_gualbe_green`. Se lanza con `setopt NO_BG_NICE` (zsh baja
 la prioridad de lo que va con `&`), `nohup` y `caffeinate -i`.
 

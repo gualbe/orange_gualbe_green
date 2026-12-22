@@ -3,21 +3,25 @@
 # Part of orange_gualbe_green. See the LICENSE and NOTICE files for details.
 """Construye la base de conocimiento de fábrica con el catálogo aprobado.
 
-    python assets/construir_base.py descargar | comprobar | todo | estado
+    python assets/construir_base.py descargar | comprobar | todo | modelo | paquete | estado
 
 ``todo`` encadena tiempos, comprobación de tiempos, calidad y modelo (véase ``PASOS``). Se
 puede parar cuando sea, también apagando el ordenador, y repetir: sigue por donde iba. Mide los
 tiempos con el ordenador para él solo. Los datos se quedan en
-``~/Library/Caches/orange_gualbe_green`` (o en ``GREEN_TRABAJO``), nunca en el repo.
+``~/Library/Caches/orange_gualbe_green`` (o en ``GREEN_TRABAJO``). Al repo solo pasan, con
+``paquete``, la base terminada y el modelo, que van con el add-on.
 """
 import json
 import os
+import shutil
+import sqlite3
 import sys
 import threading
 import time
 from collections import Counter
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from dataclasses import replace
+from multiprocessing import get_context
 
 import numpy as np
 
@@ -34,7 +38,8 @@ BASE = os.path.join(TRABAJO, "fabrica.greenkb")
 REPETIDAS = os.path.join(TRABAJO, "muestra.json")
 ESTADO = os.path.join(TRABAJO, "estado.json")
 MODELO = os.path.join(TRABAJO, "modelo")
-MAX_MB, MUESTRA = 250, 50
+FABRICA = os.path.join(REPO, "orangecontrib", "orange_gualbe_green", "factory")
+MAX_MB, MUESTRA, SEMILLAS = 250, 50, 5
 CONF = api.Config(time_workers=2, idle_wait=1800)      # véase piloto_tiempos.py
 
 
@@ -200,28 +205,63 @@ def calidad():
         print(json.dumps(base.summary(), ensure_ascii=False))
 
 
+def _validar(tarea, marcas):
+    with api.KnowledgeBase.open(BASE, read_only=True) as base:
+        datos = api.training_data([base], tarea, marcas)
+        return api.validate(datos, repeats=SEMILLAS)[0].as_dict()
+
+
 def modelo():
-    """Entrena y valida, con y sin referencias baratas, y con varias semillas."""
-    from orangecontrib.orange_gualbe_green.core.store import write_atomic
-    informe = {}
+    """Valida con y sin referencias baratas, con varias semillas, y entrena el modelo."""
+    from orangecontrib.orange_gualbe_green.core.recommender import DEFAULT_LANDMARKS
+    casos = [(t, m) for t in DEFAULT_LANDMARKS for m in (False, True)]
+    with ProcessPoolExecutor(len(casos), get_context("spawn")) as pool:
+        hechas = dict(zip(casos, pool.map(_validar, *zip(*casos))))
+    for (tarea, marcas), v in hechas.items():
+        print(tarea, "con" if marcas else "sin", "referencias:", " ".join(
+            "%s=%.4f" % (k, v[k]) for k in (
+                "top1", "fixed1", "top3", "fixed3", "random1", "gain1_low", "gain1_high",
+                "gain3_low", "gain3_high", "time_saved_fixed1", "time_saved_fixed3")), flush=True)
     with _base() as base:
-        for tarea in ("classification", "regression"):
-            for marcas in (False, True):
-                datos = api.training_data([base], tarea, marcas)
-                informe["%s/%s" % (tarea, "con" if marcas else "sin")] = v = [
-                    api.validate(datos, seed=s)[0].as_dict() for s in range(5)]
-                print(tarea, "con" if marcas else "sin", "referencias:", " ".join(
-                    "%s=%.4f" % (k, np.mean([x[k] for x in v])) for k in (
-                        "top1", "fixed1", "top3", "fixed3", "random1", "gain1_low",
-                        "gain3_low")), flush=True)
-        final = api.train([base])
+        final = api.train([base], validate_with=0)
+    final.validation = {t: hechas[t, m] for t, m in DEFAULT_LANDMARKS.items()}
     with open(os.path.join(TRABAJO, "validacion.json"), "w", encoding="utf-8") as f:
-        json.dump({"variantes": informe, "final": final.validation}, f, indent=1)
-    texto, vectores = final.to_bytes()
-    os.makedirs(MODELO, exist_ok=True)
-    write_atomic(os.path.join(MODELO, "model.json"), texto)
-    write_atomic(os.path.join(MODELO, "arrays.npz"), vectores)
-    print("modelo de %.2f MB" % ((len(texto) + len(vectores)) / 1e6))
+        json.dump({"%s/%s" % (t, "con" if m else "sin"): v for (t, m), v in hechas.items()},
+                  f, indent=1)
+    shutil.rmtree(MODELO, ignore_errors=True)
+    almacen = api.Store(MODELO)
+    ref = almacen.save_model(final, name="Factory model")
+    carpeta = os.path.join(almacen.models_dir, ref.model)
+    print("modelo de %.2f MB" % (sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in
+                                     os.walk(carpeta) for f in fs) / 1e6))
+
+
+def paquete():
+    """Copia el modelo y la base a ``factory/``, de donde los lee el add-on."""
+    modelos = os.path.join(MODELO, "models")
+    destino = os.path.join(FABRICA, "model")
+    shutil.rmtree(destino, ignore_errors=True)
+    os.makedirs(FABRICA, exist_ok=True)
+    shutil.copytree(os.path.join(modelos, os.listdir(modelos)[0]), destino)
+    base = os.path.join(FABRICA, "knowledge.greenkb")
+    with api.KnowledgeBase.open(BASE, read_only=True) as origen:
+        origen.export(base)
+    with open(os.path.join(REPO, "doc", "catalogo-propuesto.json"), encoding="utf-8") as f:
+        licencias = {"%s:%s" % (d["source"], d["id"]): d["licence"] for d in json.load(f)}
+    db = sqlite3.connect(base)           # con cada conjunto va su licencia
+    for i, info in db.execute("SELECT id, info FROM datasets").fetchall():
+        info = json.loads(info)
+        info["licence"] = licencias["%s:%s" % (info["source"], info["id"])] or ""
+        db.execute("UPDATE datasets SET info = ? WHERE id = ?",
+                   (json.dumps(info, ensure_ascii=False, sort_keys=True), i))
+    db.commit()
+    db.close()
+    for d, carpetas, ficheros in os.walk(FABRICA):       # los temporales nacen privados
+        os.chmod(d, 0o755)
+        for f in ficheros:
+            os.chmod(os.path.join(d, f), 0o644)
+            print(os.path.relpath(os.path.join(d, f), REPO),
+                  round(os.path.getsize(os.path.join(d, f)) / 1e6, 2), "MB")
 
 
 PASOS = (("tiempos", tiempos), ("muestra", muestra), ("calidad", calidad), ("modelo", modelo))
@@ -277,5 +317,6 @@ def estado():
 
 
 if __name__ == "__main__":
-    {"descargar": descargar, "comprobar": comprobar, "todo": todo, "estado": estado}[
+    {"descargar": descargar, "comprobar": comprobar, "todo": todo, "estado": estado,
+     "modelo": modelo, "paquete": paquete}[
         sys.argv[1]]()

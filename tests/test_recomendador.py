@@ -11,7 +11,8 @@ import numpy as np
 
 from orangecontrib.orange_gualbe_green import api
 from orangecontrib.orange_gualbe_green.core.recommender import Candidate, ModelError, TaskModel, rank
-from orangecontrib.orange_gualbe_green.core.validation import family_folds, fit, validate
+from orangecontrib.orange_gualbe_green.core.validation import (family_folds, fit,
+                                                                fixed_portfolio, validate)
 
 b = llenar(api.KnowledgeBase.create(os.path.join(carpeta(), "a.greenkb"), "a"), 120)
 datos = api.training_data([b], "classification")
@@ -74,6 +75,33 @@ v, detalle = validate(datos, folds=5, n_trees=100)
 check(v.top1 < v.fixed1 < v.random1 and v.top3 <= v.top1 and v.gain1_low > 0
       and v.verdict == "better", "mejora la referencia y se dice: %.3f < %.3f" % (v.top1, v.fixed1))
 check(v.failure_auc > .9 and v.time_error < 1.5 and .5 < v.coverage <= 1, "fallos, tiempo, intervalo")
+
+# varias particiones: medias, y un intervalo que no se estrecha por repetir
+v3, detalle = validate(datos, folds=5, n_trees=60, repeats=3)
+sueltas = [validate(datos, folds=5, n_trees=60, seed=i)[0] for i in range(3)]
+check(v3.repeats == 3 and np.isclose(v3.top1, np.mean([x.top1 for x in sueltas]))
+      and v3.gain1_high - v3.gain1_low > .5 * (v.gain1_high - v.gain1_low),
+      "validación repetida")
+
+# la referencia fija no paga por un algoritmo que los límites no dejaron probar: usa el siguiente
+limitada = datos.subset(range(120))
+fijo = list(datos.algorithms).index(v.fixed_name)
+limitada.quality = {m: q.copy() for m, q in datos.quality.items()}
+limitada.quality["mcc"][:30, fijo] = np.nan
+limitada.failed = datos.failed.copy()
+limitada.failed[:30, fijo] = False
+_, d = validate(limitada, folds=5, n_trees=60)
+q = limitada.quality["mcc"][:30]
+perdidas = np.nanmax(q, 1, keepdims=True) - q
+print("     fijo", d["fixed1"][:30].mean(), "peor", np.nanmax(perdidas, 1).mean(),
+      "al azar", np.nanmean(perdidas))
+check(d["fixed1"][:30].mean() < np.nanmean(perdidas),
+      "la referencia fija juega con las mismas reglas")
+puede = np.arange(4) != 0
+pago = np.array([[0, .1, .3, .2], [0, .2, .3, .1]])
+check(list(fixed_portfolio(pago)[:1]) == [0] and 0 not in fixed_portfolio(pago, allowed=puede)
+      and list(fixed_portfolio(pago, allowed=np.arange(4) == 2)) == [2, 2, 2],
+      "los fijos, solo entre lo que se pudo probar")
 
 # sin relación entre meta-características y resultados, no puede presumir de mejorar
 azar = datos.subset(range(120))

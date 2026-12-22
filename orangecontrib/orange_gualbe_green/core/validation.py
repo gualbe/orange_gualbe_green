@@ -8,7 +8,7 @@ junto a lo que se lograría sin modelo: usar siempre el mismo algoritmo, siempre
 tres o uno al azar. Esas referencias también se eligen solo con los conjuntos de
 entrenamiento de cada pliegue.
 """
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, fields
 
 import numpy as np
 
@@ -42,6 +42,10 @@ class Validation:
     failure_auc: float        # acierto al ordenar por riesgo de fallo (0,5 = azar)
     time_saved1: float        # tiempo ahorrado frente a probarlos todos
     time_saved3: float
+    # lo mismo, frente a usar siempre el mismo o los mismos tres (negativo: se tarda más)
+    time_saved_fixed1: float
+    time_saved_fixed3: float
+    repeats: int = 1          # particiones distintas promediadas
 
     def as_dict(self):
         return asdict(self)
@@ -125,8 +129,39 @@ def _portfolio(model, x, metric, ran):
 
 
 def validate(data, metric=None, folds=10, seed=0, model=fit, progress=None,
-             should_stop=None, **params):
-    """Validación cruzada por familias. Devuelve ``(Validation, detalle por conjunto)``."""
+             should_stop=None, repeats=1, **params):
+    """Validación cruzada por familias. Devuelve ``(Validation, detalle por conjunto)``.
+
+    Con ``repeats`` se promedian varias particiones y semillas: si la diferencia con las
+    referencias es pequeña, una sola puede cambiar el veredicto. El intervalo sigue saliendo
+    de remuestrear familias, así que repetir no lo estrecha más de la cuenta.
+    """
+    if repeats <= 1:
+        return _validate(data, metric, folds, seed, model, progress, should_stop, params)
+    done = []
+    for i in range(repeats):
+        step = (lambda v, i=i: progress((i + v) / repeats)) if progress else None
+        done.append(_validate(data, metric, folds, seed + i, model, step, should_stop, params))
+    reports, details = [d[0] for d in done], [d[1] for d in done]
+    rows = details[0]["rows"]
+    detail = {"rows": rows, **{k: np.mean([d[k] for d in details], 0)
+                               for k in ("top1", "top3", "fixed1", "fixed3", "random1")}}
+    out = {}
+    for f in fields(Validation):
+        values = [getattr(r, f.name) for r in reports]
+        if isinstance(values[0], float):
+            known = [v for v in values if not np.isnan(v)]
+            out[f.name] = float(np.mean(known)) if known else float("nan")
+        else:
+            out[f.name] = max(values, key=values.count)
+    for n in ("1", "3"):
+        out["gain%s_low" % n], out["gain%s_high" % n] = _interval(
+            detail["fixed" + n] - detail["top" + n], data.families, rows, seed)
+    out["repeats"] = repeats
+    return Validation(**out), detail
+
+
+def _validate(data, metric, folds, seed, model, progress, should_stop, params):
     metric = metric or PRIMARY[data.task]
     fold = family_folds(data.families, folds, seed)
     k = fold.max() + 1
@@ -154,9 +189,13 @@ def validate(data, metric=None, folds=10, seed=0, model=fit, progress=None,
         low[test], high[test] = e["low"], e["high"]
         # lo que no se probó en un conjunto no se puede puntuar en él: no se ofrece
         chosen[test] = _portfolio(m, data.features[test], metric, ran[test])
-        trio = fixed_portfolio(np.where(ran[train], paid[train], np.nan), data.families, train,
-                               size)
-        fixed1[test], fixed3[test] = trio[0], trio
+        # la referencia juega con la misma regla: si su algoritmo no se probó en un conjunto
+        # (lo rechazaron los límites), usa el siguiente fijo, no paga la peor pérdida
+        known = np.where(ran[train], paid[train], np.nan)
+        for allowed in np.unique(ran[test], axis=0):
+            same = test[(ran[test] == allowed).all(1)]
+            trio = fixed_portfolio(known, data.families, train, size, allowed)
+            fixed1[same], fixed3[same] = trio[0], trio
         if progress is not None:
             progress((f + 1) / k)
     with np.errstate(invalid="ignore"):
@@ -172,6 +211,8 @@ def validate(data, metric=None, folds=10, seed=0, model=fit, progress=None,
         rnd = np.nanmean(np.where(ran, paid, np.nan), 1)
     spent = np.where(np.isnan(data.seconds), 0, data.seconds)
     total = spent[rows].sum() or 1
+    ours1 = spent[rows, chosen[rows, 0]].sum()
+    ours3 = np.take_along_axis(spent, chosen, 1)[rows].sum()
     weight = family_weights(data.families)
     mean = lambda v: float(np.average(v[rows], weights=weight[rows]))
     g1, g3 = _interval(f1 - top1, data.families, rows, seed), \
@@ -185,15 +226,19 @@ def validate(data, metric=None, folds=10, seed=0, model=fit, progress=None,
         mean((top1 <= .01).astype(float)), mean((top3 <= .01).astype(float)),
         float(inside[seen].mean()), float(10 ** np.nanmedian(ratio)),
         _auc(data.failed[ran], risk[ran]),
-        float(1 - spent[rows, chosen[rows, 0]].sum() / total),
-        float(1 - np.take_along_axis(spent, chosen, 1)[rows].sum() / total))
+        float(1 - ours1 / total), float(1 - ours3 / total),
+        float(1 - ours1 / (spent[rows, fixed1[rows]].sum() or 1)),
+        float(1 - ours3 / (np.take_along_axis(spent, fixed3, 1)[rows].sum() or 1)))
     detail = {"rows": rows, "top1": top1, "top3": top3, "fixed1": f1, "fixed3": f3,
               "random1": rnd, "order": order, "chosen": chosen, "fold": fold}
     return report, detail
 
 
-def fixed_portfolio(paid, families=None, rows=None, size=3):
-    """Los tres algoritmos que, juntos, menos pierden de media (elección voraz)."""
+def fixed_portfolio(paid, families=None, rows=None, size=3, allowed=None):
+    """Los tres algoritmos que, juntos, menos pierden de media (elección voraz).
+
+    ``allowed`` limita la elección. Si no hay bastantes, se repite el primero.
+    """
     weight = family_weights([families[i] for i in rows]) if families is not None \
         else np.ones(len(paid))
     # lo no probado cuenta como la pérdida media de ese algoritmo
@@ -205,7 +250,12 @@ def fixed_portfolio(paid, families=None, rows=None, size=3):
     for _ in range(size):
         value = (np.minimum(current[:, None], table) * weight[:, None]).sum(0)
         value[chosen] = np.inf
-        chosen.append(int(value.argmin()))
+        if allowed is not None:
+            value[~allowed] = np.inf
+        best = int(value.argmin())
+        if chosen and not np.isfinite(value[best]):
+            best = chosen[0]
+        chosen.append(best)
         current = np.minimum(current, table[:, chosen[-1]])
     return np.array(chosen)
 

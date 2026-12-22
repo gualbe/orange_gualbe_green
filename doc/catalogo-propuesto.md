@@ -1,6 +1,7 @@
 # Propuesta de catálogo para la base de conocimiento
 
-Para que la apruebe el usuario. Fecha de los metadatos: 15-12-2026. **No se ha descargado ningún
+Aprobada por el usuario el 15-12-2026; lo que se quitó después está en «Descartados al ver el
+contenido». Lo que sigue es la propuesta tal como se presentó. Fecha de los metadatos: 15-12-2026. **No se ha descargado ningún
 conjunto**: todo sale de las fichas de OpenML, PMLB y UCI y de las cabeceras de sus ficheros.
 
 ## Resumen
@@ -121,6 +122,26 @@ elegido a mano las de esta propuesta.
 | MNIST, Kuzushiji-MNIST, CIFAR y otras imágenes en píxeles | Queda Fashion-MNIST y pocas más: no son el uso habitual en Orange |
 | Guillermo, Riccardo, Robert (AutoML Benchmark) | Más de 4000 atributos |
 | Simulaciones de vivienda, lucha libre, sorteos y otras subidas recientes de 2026 | Generados o sin procedencia clara |
+
+## Descartados al ver el contenido
+
+Tras aprobarse la propuesta se descargaron los 399 y se miró su contenido (15-12-2026). Quedan 387:
+262 de clasificación y 125 de regresión. No había conjuntos iguales ni casi iguales.
+
+| Conjunto | Motivo |
+|---|---|
+| cardiotocography | Los atributos incluyen indicadores de la propia clase |
+| Autism Screening Adult | La columna «result» decide la clase |
+| clean1 | El nombre de la molécula identifica la clase |
+| irish | «Educational_level» contiene el objetivo (98,8 % con esa sola columna) |
+| national-longitudinal-survey | El objetivo es «income96» cortado |
+| law-school-admission | El objetivo es «ugpa» cortado |
+| Brazilian_houses | El objetivo es la suma exacta de otras columnas |
+| SGEMM | Tres repeticiones de la misma medida entre los atributos |
+| synchronous_machine | El objetivo es una columna más una constante |
+| COMET | El objetivo solo tiene 2 valores |
+| Long | El objetivo solo tiene 2 valores |
+| open_payments | Sin los textos libres quedan 2 atributos |
 
 ## Cómo se han estimado las horas
 

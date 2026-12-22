@@ -1,0 +1,88 @@
+{
+ "name": "Factory model",
+ "notes": "",
+ "created": "2026-12-22T21:48:16+00:00",
+ "active": 1,
+ "versions": [
+  {
+   "version": 1,
+   "created": "2026-12-22T21:48:16+00:00",
+   "notes": "",
+   "datasets": {
+    "classification": 262,
+    "regression": 125
+   },
+   "validation": {
+    "classification": {
+     "metric": "mcc",
+     "datasets": 262,
+     "families": 253,
+     "folds": 10,
+     "top1": 0.030188285174183926,
+     "top3": 0.010926052264151645,
+     "fixed1": 0.03554172740539628,
+     "fixed3": 0.01362771434120206,
+     "random1": 0.09205238606658696,
+     "fixed_name": "xgboost",
+     "gain1": 0.0053534422312123565,
+     "gain1_low": 0.001347535471542287,
+     "gain1_high": 0.010087296003542575,
+     "gain3": 0.002701662077050416,
+     "gain3_low": 0.0007180612756731965,
+     "gain3_high": 0.004940681096736806,
+     "near_best1": 0.4407114624505929,
+     "near_best3": 0.7671936758893281,
+     "coverage": 0.8389302640487474,
+     "time_error": 1.3735667309190196,
+     "failure_auc": 0.8681473958725144,
+     "time_saved1": 0.9062205340359485,
+     "time_saved3": 0.524297710506751,
+     "time_saved_fixed1": -0.3226213036550571,
+     "time_saved_fixed3": 0.31413081595359593,
+     "repeats": 5
+    },
+    "regression": {
+     "metric": "r2",
+     "datasets": 125,
+     "families": 120,
+     "folds": 10,
+     "top1": 0.023164437138429472,
+     "top3": 0.008291000098903932,
+     "fixed1": 0.024416922698756338,
+     "fixed3": 0.009486882208795159,
+     "random1": 0.09565984865649212,
+     "fixed_name": "catboost",
+     "gain1": 0.001252485560326869,
+     "gain1_low": -0.0019245950076233875,
+     "gain1_high": 0.0042338235765985045,
+     "gain3": 0.0011958821098912262,
+     "gain3_low": -0.001369585210124233,
+     "gain3_high": 0.004030075727737281,
+     "near_best1": 0.5941666666666666,
+     "near_best3": 0.7975,
+     "coverage": 0.843030303030303,
+     "time_error": 1.3650731407332053,
+     "failure_auc": 0.7961212121212121,
+     "time_saved1": 0.9088913689065704,
+     "time_saved3": 0.574120794471458,
+     "time_saved_fixed1": 0.003107251813696066,
+     "time_saved_fixed3": 0.06523346125036149,
+     "repeats": 5
+    }
+   },
+   "sources": [
+    {
+     "name": "Factory knowledge base",
+     "datasets": {
+      "classification": 262,
+      "regression": 125
+     },
+     "families": {
+      "classification": 253,
+      "regression": 120
+     }
+    }
+   ]
+  }
+ ]
+}

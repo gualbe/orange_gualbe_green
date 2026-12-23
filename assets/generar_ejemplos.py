@@ -22,7 +22,6 @@ from orangecontrib.orange_gualbe_green import i18n
 from orangecontrib.orange_gualbe_green.core import store
 
 ALMACEN = os.path.join(temporal(), "datos")         # no existe hasta que algo escriba en él
-os.environ["XDG_CONFIG_HOME"] = temporal()          # el idioma elegido
 i18n.write_help_pref = lambda lang: None
 store.default_root = lambda: ALMACEN
 

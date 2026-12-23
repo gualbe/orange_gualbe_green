@@ -148,6 +148,13 @@ Ayuda: páginas `.rst` con contenedores `lang-en` y `lang-es`; capturas con
 `assets/capturas_ayuda.py <en|es>` (con el Python de Orange) y esquema con `assets/esquema_flujo.py`.
 Si cambia el aspecto de un widget, se repiten las capturas.
 
+Manual de usuario (Word y PDF, solo en español) en `manual/`; no entra en el paquete. Se rehace desde
+`manual/fuentes/`: `ejercicios.py CAPTURAS` (hace de verdad los nueve ejercicios e imprime sus
+cifras: unos 5 minutos, con el ordenador tranquilo) y `flujos.py CAPTURAS`, con el Python de Orange;
+luego `generar_manual.py CAPTURAS manual`, con un Python que tenga python-docx, Pillow y pypdf, y
+LibreOffice. Las capturas están en `~/Library/Caches/orange_gualbe_green/manual`. Las cifras del
+texto (`ejercicios_texto.py`) van a mano: si cambian un widget o el modelo, se contrastan.
+
 Base de fábrica: `assets/construir_base.py todo` (reanudable; `estado` dice por dónde va), y luego
 `paquete`, que la copia con el modelo a `orangecontrib/orange_gualbe_green/factory/` (8 MB, 2,8
 comprimidos). Si cambian el modelo o la validación: `modelo` y `paquete`, sin volver a medir. Si

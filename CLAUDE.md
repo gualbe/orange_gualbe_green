@@ -44,7 +44,8 @@ Petición 2026-12-15-green-alta (ficha en `../orange-hub/peticiones/`):
 - Widgets: Dataset Catalog, Knowledge Base, Recommendation Models, Meta-Features, Algorithm
   Recommender y Green Evaluation.
 - Publicar (repo, PyPI, release, instalar en las apps, activar GitHub Pages) exige su permiso
-  expreso, versión a versión. Lo ha dado para la 0.1.0, la 0.1.1 y la 0.1.2.
+  expreso, versión a versión. Lo ha dado para la 0.1.0, la 0.1.1, la 0.1.2 y la 0.2.0
+  (esta, con GitHub Pages).
 
 ## Fases
 
@@ -55,7 +56,8 @@ Petición 2026-12-15-green-alta (ficha en `../orange-hub/peticiones/`):
 3. Los seis widgets, ayuda y README en los dos idiomas (hecha el 23-12-2026 y probada por el
    usuario en el lienzo).
 4. Publicación: 0.1.0, 0.1.1 y 0.1.2 (23-12-2026).
-5. 0.2.0: ejemplos y manual web (hecha en local el 23-12-2026; ver «Pendientes conocidos»).
+5. 0.2.0: ejemplos y manual web (publicada el 23-12-2026). GitHub Pages sirve `docs/` desde `main` en
+   https://gualbe.github.io/orange_gualbe_green/ y lo actualiza con cada push.
 
 ## Arquitectura
 
@@ -219,5 +221,4 @@ repo no necesitan versión nueva.
 
 ## Pendientes conocidos
 
-- Publicar la 0.2.0 y activar GitHub Pages (rama `main`, carpeta `/docs`): falta el permiso del usuario.
-  Hasta entonces, el enlace a la web que llevan el README y el CHANGELOG no funciona.
+- Ninguno.

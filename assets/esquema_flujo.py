@@ -19,17 +19,19 @@ NODOS = {      # nombre: (x, y, icono o None si es de Orange)
     "Algorithm Recommender": (330, 190, "recommender"),
     "Test & Score": (600, 100, None),
     "Green Evaluation": (600, 240, "greenevaluation"),
-    "Predictions": (850, 240, None),
+    "Calibrated Learner": (850, 160, None),
+    "Predictions": (850, 330, None),
     "Dataset Catalog": (90, 370, "datasetcatalog"),
     "Knowledge Base": (330, 370, "knowledgebase"),
     "Recommendation Models": (600, 370, "recommendationmodels"),
 }
-ENLACES = (    # de, a, señal
+ENLACES = (    # de, a, señal; test_workflow.py comprueba que Orange los admite
     ("File", "Meta-Features", "Data"),
     ("File", "Algorithm Recommender", "Data"),
     ("Algorithm Recommender", "Test & Score", "Learners"),
     ("Algorithm Recommender", "Green Evaluation", "Recommendation"),
-    ("Green Evaluation", "Predictions", "Best Learner"),
+    ("Green Evaluation", "Calibrated Learner", "Best Learner"),
+    ("Calibrated Learner", "Predictions", "Model"),
     ("Dataset Catalog", "Knowledge Base", "Datasets"),
     ("Knowledge Base", "Recommendation Models", "Knowledge Base"),
     ("Recommendation Models", "Algorithm Recommender", "Model"),

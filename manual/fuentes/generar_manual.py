@@ -426,9 +426,10 @@ def problemas(m):
     m.h2("6.2. Preguntas frecuentes")
     for q, *a in (
         ("«Medir» tarda más de lo que decía", "La previsión es tiempo de CPU de los entrenamientos. "
-         "El widget, además, espera hasta un minuto a que el ordenador esté tranquilo, y repite lo "
-         "que sale dudoso. Con otros programas abiertos puede tardar uno o dos minutos aunque la "
-         "previsión sea de segundos."),
+         "El widget, además, espera a que el ordenador esté tranquilo (Knowledge Base, hasta un "
+         "minuto; Green Evaluation, unos segundos cada vez) y repite lo que sale dudoso. "
+         "Con otros programas abiertos puede tardar uno o dos minutos aunque la previsión sea de "
+         "segundos."),
         ("No puedo conectar Best Learner con Predictions", "Es normal: *Best Learner* y los tres "
          "*Learner* son algoritmos **sin entrenar**, y Predictions pide un **modelo ya entrenado**. "
          "Ponga en medio Calibrated Learner sin calibración, como en el ejercicio 9, o use Test and "

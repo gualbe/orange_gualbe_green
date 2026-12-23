@@ -3,7 +3,9 @@
 # Part of orange_gualbe_green. See the LICENSE and NOTICE files for details.
 """Los seis widgets en un workflow de Orange, como en el lienzo: crear, conectar, medir, guardar
 y volver a abrir. Los tests que crean el widget a mano no ven los fallos del lienzo."""
+import ast
 import io
+import os
 import sys
 import time
 import traceback
@@ -16,13 +18,17 @@ from Orange.canvas.config import Config
 from Orange.widgets.widget import OWWidget
 from orangecanvas import config
 from orangecanvas.registry import WidgetRegistry
-from orangecanvas.scheme import SchemeLink, SchemeNode
+from orangecanvas.scheme import SchemeLink, SchemeNode, compatible_channels
 from orangecanvas.scheme.readwrite import scheme_load
 from orangewidget.workflow.discovery import WidgetDiscovery
 from orangewidget.workflow.widgetsscheme import WidgetsScheme
 
 NUESTRO = "orangecontrib.orange_gualbe_green"
-MODULOS = ["_fuente", "Orange.widgets.evaluate.owtestandscore"] + [
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ORANGE = ["Orange.widgets." + m for m in (
+    "evaluate.owtestandscore", "evaluate.owpredictions", "model.owcalibratedlearner",
+    "data.owfile")]
+MODULOS = ["_fuente"] + ORANGE[:1] + [
     NUESTRO + ".widgets.ow" + m for m in (
         "datasetcatalog", "knowledgebase", "recommendationmodels", "metafeatures",
         "algorithmrecommender", "greenevaluation")]
@@ -31,6 +37,28 @@ A_PROPOSITO = {"Error", "Warning", "Information", "Inputs", "Outputs", "name", "
                "icon", "priority", "keywords", "settingsHandler", "sizeHint", "handleNewSignals",
                "onDeleteWidget", "send_report"}
 # (los de ``vars(k)`` incluyen los ajustes; los de ``vars(w)``, los atributos)
+
+
+def esquema_de_la_ayuda():
+    """Orange admite cada enlace que dibuja doc/images/workflow.svg."""
+    guion = os.path.join(RAIZ, "assets", "esquema_flujo.py")
+    if not os.path.exists(guion):               # el sdist no lleva assets/
+        return
+    with open(guion, encoding="utf-8") as f:
+        enlaces = next(ast.literal_eval(n.value) for n in ast.parse(f.read()).body
+                       if isinstance(n, ast.Assign) and n.targets[0].id == "ENLACES")
+    registro = WidgetRegistry()
+    descubre = WidgetDiscovery(registro)
+    for m in ORANGE + MODULOS[2:]:
+        descubre.process_widget_module(m, category_name="Prueba")
+    tipos = {w.name.replace(" and ", " & "): w for w in registro.widgets()}
+    for de, a, senal in enlaces:
+        de_, a_ = SchemeNode(tipos[de]), SchemeNode(tipos[a])
+        salidas = [c for c in de_.output_channels()
+                   if c.name == senal or senal == "Learners" and c.name.endswith(" Learner")]
+        posibles = [(o, i) for o in salidas for i in a_.input_channels() if compatible_channels(o, i)]
+        check(salidas and {o.name for o, _ in posibles} == {o.name for o in salidas},
+              "el esquema de la ayuda es posible: %s → %s (%s)" % (de, a, senal))
 
 
 def main():
@@ -95,8 +123,9 @@ def main():
     eva.what = "chosen"
     eva.table.select_keys(["naive_bayes"])
     eva.measure_now()
-    check(hasta(lambda: eva.task is None) and eva.evaluation.best() is not None,
-          "Green Evaluation mide dentro del workflow")
+    t = time.monotonic()                # con el ordenador ocupado tarda casi un minuto
+    check(hasta(lambda: eva.task is None, 120) and eva.evaluation.best() is not None,
+          "Green Evaluation mide dentro del workflow (%.0f s)" % (time.monotonic() - t))
 
     eva.minutes = 7.5
     archivo = io.BytesIO()
@@ -126,6 +155,7 @@ def main():
 
 if __name__ == "__main__":
     try:
+        esquema_de_la_ayuda()
         main()
     except Exception:
         check(False, traceback.format_exc())      # main() cambia el excepthook

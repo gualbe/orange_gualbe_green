@@ -17,6 +17,11 @@ Green Evaluation
    **Outputs**: **Results Table** (one row per algorithm) and **Best Learner**, the
    one with the best accuracy of those measured.
 
+   *Best Learner* is an untrained algorithm, and Predictions needs a trained model. To
+   predict with it, put **Calibrated Learner** in between, with your data connected to it
+   and the options *No calibration* and *No threshold optimization*; its output **Model**
+   goes to Predictions.
+
    When it opens, everything is a prediction (≈). Nothing is trained until you press
    **Measure**.
 
@@ -63,6 +68,11 @@ Green Evaluation
 
    **Salidas**: **Results Table** (una fila por algoritmo) y **Best Learner**, el de
    mejor acierto de los medidos.
+
+   *Best Learner* es un algoritmo sin entrenar, y Predictions necesita un modelo ya
+   entrenado. Para predecir con él, ponga en medio **Calibrated Learner**, con sus datos
+   conectados y las opciones *No calibration* y *No threshold optimization*; su salida
+   **Model** va a Predictions.
 
    Al abrirlo, todo son predicciones (≈). No se entrena nada hasta pulsar **Medir**.
 

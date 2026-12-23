@@ -3,6 +3,12 @@
 Cada versión se publica a la vez en GitHub (release `vX.Y.Z`) y en
 [PyPI](https://pypi.org/project/orange-gualbe-green/).
 
+## 0.1.2 (2026-12-23)
+
+- Corregido: la ayuda y el esquema de los widgets unían **Green Evaluation** y **Algorithm Recommender**
+  directamente con Predictions, y Orange no lo permite: Predictions necesita un modelo ya entrenado. Ahora
+  explican cómo hacerlo, con Calibrated Learner en medio. Los widgets no cambian.
+
 ## 0.1.1 (2026-12-23)
 
 - Lo que se dice del modelo de fábrica en clasificación, más preciso en la ayuda, el README y los

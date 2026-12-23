@@ -6,7 +6,7 @@ abstract: "Recomendación de algoritmos de aprendizaje automático con meta-apre
 authors:
   - family-names: "Asencio Cortés"
     given-names: "Gualberto"
-version: "0.1.1"
+version: "0.1.2"
 date-released: "2026-12-23"
 license: GPL-3.0-or-later
 doi: "10.5281/zenodo.25567384"

@@ -14,7 +14,7 @@ Algorithm Recommender
    :ref:`recommendation models`; without it, the model in use).
 
    **Outputs**: **First Learner**, **Second Learner** and **Third Learner**, ready for
-   Test & Score or Predictions; **Recommendation**, for :ref:`green evaluation`; and
+   Test & Score; **Recommendation**, for :ref:`green evaluation`; and
    **Ranking**, a table with every algorithm and its estimates.
 
    **How to use it.** Connect the three learners to Test & Score and keep the best.
@@ -58,7 +58,7 @@ Algorithm Recommender
    :ref:`recommendation models`; sin él, el modelo en uso).
 
    **Salidas**: **First Learner**, **Second Learner** y **Third Learner**, listos para
-   Test & Score o Predictions; **Recommendation**, para :ref:`green evaluation`; y
+   Test & Score; **Recommendation**, para :ref:`green evaluation`; y
    **Ranking**, una tabla con todos los algoritmos y sus estimaciones.
 
    **Cómo usarlo.** Conecte los tres algoritmos a Test & Score y quédese con el mejor.

@@ -27,6 +27,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from ..i18n import LocalizedError
+from .algorithms import algorithms
 from .dataset import TASKS
 from .knowledge import EXTENSION, KnowledgeBase, import_file, now
 from .metafeatures import BY_KEY, SET_VERSION
@@ -71,6 +72,10 @@ def _write_json(path, value):
 def _read_json(path):
     with open(path, encoding="utf-8") as f:
         return json.load(f)
+
+
+def _files(folder):
+    return os.listdir(folder) if os.path.isdir(folder) else []
 
 
 def slug(name):
@@ -136,9 +141,32 @@ class Recommender:
                 tasks[task] = _task_model(task, s, arrays)
         if not tasks:
             raise ValueError("empty")
-        validation = {t: dict(v) for t, v in spec.get("validation", {}).items() if t in tasks}
-        return cls(tasks, validation, list(spec.get("sources", [])),
+        reports = {t: _report(t, v) for t, v in spec.get("validation", {}).items() if t in tasks}
+        return cls(tasks, {t: v for t, v in reports.items() if v}, _origins(spec.get("sources")),
                    str(spec.get("notes", "")))
+
+
+def _report(task, value):
+    """La validación de un archivo, o ``None`` si no es una de verdad: se enseña al usuario."""
+    from .validation import Validation
+    names = {a.key for a in algorithms(task)}
+    try:
+        v = Validation(**value)
+    except TypeError:
+        return None
+    numbers = {k: x for k, x in v.as_dict().items() if k not in ("metric", "fixed_name")}
+    if v.metric not in METRICS[task] or v.fixed_name not in names or not all(
+            x is None or isinstance(x, (int, float)) and not isinstance(x, bool)
+            for x in numbers.values()):
+        return None
+    return v.as_dict()
+
+
+def _origins(sources):
+    """Las bases con que se entrenó: nombre, conjuntos y familias."""
+    return [{"name": str(s["name"])[:200],
+             **{k: {t: int(n) for t, n in s[k].items() if t in TASKS}
+                for k in ("datasets", "families")}} for s in sources or []]
 
 
 _FOREST = ("roots", "feature", "threshold", "left", "right")
@@ -214,6 +242,9 @@ class Store:
         self.root = root or default_root()
         self.knowledge_dir = os.path.join(self.root, "knowledge")
         self.models_dir = os.path.join(self.root, "models")
+
+    def _ready(self):
+        """Las carpetas se crean al guardar algo, no al mirar."""
         for d in (self.knowledge_dir, self.models_dir):
             os.makedirs(d, exist_ok=True)
 
@@ -222,8 +253,8 @@ class Store:
         """``[(id, resumen)]``, la de fábrica primero; una ilegible lleva su error en ``error``."""
         out = []
         factory = [FACTORY] if os.path.exists(self._knowledge_path(FACTORY)) else []
-        for key in factory + sorted(f[:-len(EXTENSION)] for f in os.listdir(self.knowledge_dir)
-                          if f.endswith(EXTENSION) and not f.startswith(".")):
+        for key in factory + sorted(f[:-len(EXTENSION)] for f in _files(self.knowledge_dir)
+                                    if f.endswith(EXTENSION) and not f.startswith(".")):
             try:
                 with self.open_knowledge(key) as base:
                     out.append((key, {**base.summary(), "factory": key == FACTORY}))
@@ -249,6 +280,7 @@ class Store:
         return key == FACTORY or os.path.exists(self._knowledge_path(key))
 
     def create_knowledge(self, name, description=""):
+        self._ready()
         key = self._free_key(name, self._knowledge_taken)
         return key, KnowledgeBase.create(self._knowledge_path(key), name, description)
 
@@ -258,6 +290,7 @@ class Store:
 
     def copy_knowledge(self, key, name):
         """Copia editable de una base, también de la de fábrica."""
+        self._ready()
         new = self._free_key(name, self._knowledge_taken)
         path = self._knowledge_path(new)
         with self.open_knowledge(key) as base:
@@ -267,6 +300,7 @@ class Store:
         return new, out
 
     def import_knowledge(self, source, name=None):
+        self._ready()
         key = self._free_key(name or os.path.splitext(os.path.basename(source))[0],
                              self._knowledge_taken)
         return key, import_file(source, self._knowledge_path(key), name)
@@ -289,11 +323,18 @@ class Store:
         return os.path.join(folder, "v%04d" % int(version))
 
     def models(self):
-        """Fichas de los modelos, el de fábrica primero."""
+        """Fichas de los modelos, el de fábrica primero; una ilegible lleva ``error``."""
         keys = [FACTORY] if os.path.isdir(self._model_dir(FACTORY)) else []
-        keys += sorted(k for k in os.listdir(self.models_dir) if slug(k) == k
+        keys += sorted(k for k in _files(self.models_dir) if slug(k) == k
                        and os.path.isfile(os.path.join(self.models_dir, k, "about.json")))
-        return [self.about(k) for k in keys]
+        out = []
+        for key in keys:
+            try:
+                out.append(self.about(key))
+            except StoreError as e:
+                out.append({"id": key, "name": key, "factory": key == FACTORY, "versions": [],
+                            "error": e.message})
+        return out
 
     def about(self, key):
         folder = self._model_dir(key)
@@ -310,6 +351,7 @@ class Store:
     def save_model(self, recommender, name=None, model=None, notes=""):
         """Guarda una versión nueva de ``model``, o la primera de un modelo nuevo."""
         self._not_factory(model)
+        self._ready()
         if model is None:
             model = self._free_key(name, lambda k: k == FACTORY
                                    or os.path.exists(self._model_dir(k)))
@@ -375,6 +417,7 @@ class Store:
                                  about["name"])
             about["active"] = version
             self._save_about(key, about)
+        self._ready()
         _write_json(os.path.join(self.root, "active.json"), {"model": key})
 
     def active(self):

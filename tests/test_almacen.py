@@ -200,9 +200,9 @@ with open(salida, "wb") as f:
 lanza(ModelError, lambda: s.import_model(salida), "no es un zip")
 check(len(s.models()) == n_modelos and not [f for f in os.listdir(s.models_dir) if "tmp" in f],
       "una importación fallida no deja nada")
-check(s.default_root if hasattr(s, "default_root") else "orange_gualbe_green" in st.default_root()
-      and "3." not in os.path.basename(os.path.dirname(st.default_root())),
-      "la carpeta no depende de la versión de Orange: %s" % st.default_root())
+check(s.default_root if hasattr(s, "default_root") else "orange_gualbe_green" in st.carpeta_real()
+      and "3." not in os.path.basename(os.path.dirname(st.carpeta_real())),
+      "la carpeta no depende de la versión de Orange: %s" % st.carpeta_real())
 b.close()
 b2.close()
 fin()

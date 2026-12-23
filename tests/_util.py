@@ -37,6 +37,10 @@ def _aislar():
         json.dump({"language": "en"}, f)
     from orangecontrib.orange_gualbe_green import i18n
     i18n.write_help_pref = lambda lang: None
+    # el almacén del usuario no se toca ni se lee
+    from orangecontrib.orange_gualbe_green.core import store
+    raiz = carpeta()
+    store.carpeta_real, store.default_root = store.default_root, lambda: raiz
 
 
 _aislar()

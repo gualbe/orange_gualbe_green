@@ -5,7 +5,7 @@
 import os
 
 NAME = "Green Computing"
-DESCRIPTION = "Recomendación de algoritmos de aprendizaje automático con meta-aprendizaje y medida de su tiempo, energía y CO₂, para Orange Data Mining"
+DESCRIPTION = "Recommend machine learning algorithms with meta-learning, and measure their time, energy and CO₂."
 ICON = "icons/category.svg"
 BACKGROUND = "#7CB342"
 

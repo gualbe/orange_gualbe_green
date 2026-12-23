@@ -4,39 +4,26 @@
 """Todos los mensajes del motor están en inglés y en español."""
 from _util import check, fin
 
-import ast
-import os
 import re
 
+from _claves_i18n import claves
 from orangecontrib.orange_gualbe_green import i18n
+from orangecontrib.orange_gualbe_green.core.algorithms import algorithms
 
-RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "orangecontrib",
-                    "orange_gualbe_green")
-NOMBRES = {"tr", "LocalizedMessage", "LocalizedError", "DatasetError", "ModelError", "StoreError",
-           "KnowledgeError", "SourceError", "ReadError"}
-
-
-def claves():
-    for base, _, files in os.walk(RAIZ):
-        for f in files:
-            if f.endswith(".py") and f != "i18n.py":
-                with open(os.path.join(base, f), encoding="utf-8") as fh:
-                    arbol = ast.parse(fh.read())
-                for n in ast.walk(arbol):
-                    if isinstance(n, ast.Call) and n.args and isinstance(n.args[0], ast.Constant):
-                        nombre = getattr(n.func, "id", getattr(n.func, "attr", ""))
-                        if nombre in NOMBRES and isinstance(n.args[0].value, str):
-                            yield n.args[0].value, len(n.args) - 1, f
-
-
-usadas = list(claves())
-check(len(usadas) > 40, "%d mensajes" % len(usadas))
-for k, n, f in usadas:
+usadas = claves()
+check(len(usadas) > 300, "%d textos" % len(usadas))
+nombres = {a.name for t in ("classification", "regression") for a in algorithms(t)}
+for k, f in {**usadas, **dict.fromkeys(nombres, "algorithms.py")}.items():
     es = i18n.ES.get(k)
-    if es is None or len(re.findall("{}", k)) != n or len(re.findall("{}", es)) != n:
+    huecos = [len(re.findall("{}", x or "")) for x in (k, es)]
+    if es is None or huecos[0] != huecos[1]:
         check(False, "%s: %r" % (f, k))
-sobran = set(i18n.ES) - {k for k, _, _ in usadas} - {"Cancelled."}
+sobran = set(i18n.ES) - set(usadas) - nombres - {"Cancelled."}
 check(not sobran, "sin traducciones de más %s" % sorted(sobran))
+raras = [k for k, v in i18n.ES.items() if k.count("<b>") != v.count("<b>")
+         or k.count("</b>") != v.count("</b>") or k.endswith(".") != v.endswith(".")
+         or k.endswith("…") != v.endswith("…") or k.endswith(":") != v.endswith(":")]
+check(not raras, "mismas marcas y puntuación %s" % raras)
 i18n.set_language("es", persist=False)
 check(str(i18n.LocalizedError("Unknown algorithm: {}.", "x")) == "Unknown algorithm: x."
       and i18n.LocalizedError("Unknown algorithm: {}.", "x").text() == "Algoritmo desconocido: x.",

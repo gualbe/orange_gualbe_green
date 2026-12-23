@@ -2,6 +2,7 @@
 # Copyright (C) 2026 Gualberto Asencio Cortés
 # Part of orange_gualbe_green. See the LICENSE and NOTICE files for details.
 """Lo común a todas las fuentes: la ficha de un conjunto, los filtros y la descarga."""
+import copy
 import hashlib
 import json
 import os
@@ -114,6 +115,17 @@ class Source:
     def entries(self, refresh=False, progress=None, should_stop=None):
         """Todas las fichas, con lo que dice el listado de la fuente."""
         raise NotImplementedError
+
+    def cached_entries(self, should_stop=None):
+        """El listado guardado la última vez, sin usar la red, o ``None`` si no hay."""
+        # en una copia: otro hilo puede estar descargando con esta misma fuente
+        twin = copy.copy(self)
+        twin.http = Http(self.http.cache_dir)
+        twin.http.offline = True
+        try:
+            return twin.entries(should_stop=should_stop)
+        except SourceError:
+            return None
 
     def details(self, entry, should_stop=None):
         """La ficha completa: licencia, objetivo, dirección y huella de la descarga."""

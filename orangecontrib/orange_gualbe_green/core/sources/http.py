@@ -39,6 +39,7 @@ class Http:
 
     def __init__(self, cache_dir, session=None):
         self.cache_dir = cache_dir
+        self.offline = False         # solo lo que ya está en la caché, aunque sea antiguo
         self._session = session
 
     @property
@@ -51,6 +52,8 @@ class Http:
 
     def _open(self, url, method="GET", should_stop=None):
         """Respuesta abierta tras seguir las redirecciones una a una."""
+        if self.offline:
+            raise SourceError("This has not been downloaded yet.")
         import requests
         wait = 1.0
         for attempt in range(RETRIES):
@@ -92,8 +95,8 @@ class Http:
         """Texto de una dirección de metadatos, guardado en caché ``max_age`` segundos."""
         path = os.path.join(self.cache_dir, "http",
                             hashlib.sha256(url.encode()).hexdigest()[:32] + ".txt")
-        if not refresh and os.path.exists(path) \
-                and time.time() - os.path.getmtime(path) < max_age:
+        if not refresh and os.path.exists(path) and (
+                self.offline or time.time() - os.path.getmtime(path) < max_age):
             with open(path, encoding="utf-8") as f:
                 return f.read()
         answer = self._open(url, should_stop=should_stop)

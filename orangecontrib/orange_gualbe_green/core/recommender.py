@@ -317,12 +317,13 @@ class TaskModel:
                 "risk": risk, "seconds": seconds, "cost": cost, "support": support,
                 "weights": w}
 
-    def portfolio(self, x, metric=None, size=3, allowed=None):
+    def portfolio(self, x, metric=None, size=3, allowed=None, time_weight=0.0):
         """Los ``size`` algoritmos que, probados juntos, menos pierden: filas × ``size``.
 
         No son los tres primeros del ranking: esos suelen parecerse mucho entre sí y
         acertar o fallar a la vez. Se añade cada vez el que más rebaja la pérdida esperada
-        del mejor de los elegidos, contando los fallos como una pérdida alta.
+        del mejor de los elegidos, contando los fallos como una pérdida alta. Con
+        ``time_weight`` cuenta también lo que tarda cada uno, igual que en ``rank``.
         """
         metric = metric or PRIMARY[self.data.task]
         e = self.estimate(x, metric)
@@ -338,11 +339,17 @@ class TaskModel:
         if allowed is not None:
             blocked = blocked | ~np.asarray(allowed, dtype=bool)
         out = np.full((len(mix), size), -1)
+        slow = np.log10(np.where(np.isfinite(e["seconds"]), np.maximum(e["seconds"], 1e-6), 1e9))
+        share = min(max(float(time_weight), 0), 1)
         for i, weight in enumerate(mix):
             current = np.full(len(paid), np.inf)
             for step in range(min(size, int((~blocked[i]).sum()))):
                 value = e["cost"][i].copy() if step == 0 \
                     else weight @ np.minimum(current[:, None], paid)
+                free = ~blocked[i]
+                free[out[i, :step]] = False
+                if share > 0:
+                    value[free] = (1 - share) * _unit(value[free]) + share * _unit(slow[i][free])
                 value[blocked[i]] = np.inf
                 value[out[i, :step]] = np.inf
                 out[i, step] = value.argmin()
@@ -389,7 +396,8 @@ class TaskModel:
                 for i in np.argsort(-w, kind="stable")[:8] if w[i] > 0]
         allowed = np.isin(self.data.algorithms, [c.algorithm for c in candidates])
         trio = [self.data.algorithms[j]
-                for j in self.portfolio(x[None], metric, allowed=allowed)[0] if j >= 0]
+                for j in self.portfolio(x[None], metric, allowed=allowed,
+                                        time_weight=time_weight)[0] if j >= 0]
         return Recommendation(self.data.task, metric, float(time_weight), candidates, trio, near,
                               float(pct[0]), bool(far[0]), outside[0])
 

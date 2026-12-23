@@ -6,6 +6,7 @@ import os
 
 from .base import (Entry, Filter, Source, item, licence_status, provenance,  # noqa: F401
                    search)
+from .curated import Curated  # noqa: F401
 from .http import Http, SourceError  # noqa: F401
 from .local import Folder, Tables, read_file  # noqa: F401
 from .openml import SUITES, OpenML  # noqa: F401

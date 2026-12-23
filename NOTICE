@@ -101,3 +101,16 @@ doi:10.1002/advs.202100707.
 
 Datasets themselves are never included: they are downloaded, when the user asks for it,
 from OpenML, PMLB or the UCI repository, each under its own licence.
+
+The user manual (manual/ and its web version in docs/), which is not included
+in the distributed package, shows screenshots of Orange with its icons. Those
+icons belong to the Bioinformatics Laboratory, University of Ljubljana, and are
+distributed under the GNU General Public License, version 3 or later, as part of
+Orange. The web version includes these fonts, in WOFF2 format, each under the
+SIL Open Font License, version 1.1; the license texts are next to the fonts, in
+manual/fuentes/web/estatico/fuentes/ and docs/assets/fuentes/:
+
+- Bricolage Grotesque, Copyright 2022 The Bricolage Grotesque Project Authors
+  (https://github.com/ateliertriay/bricolage).
+- Red Hat Text and Red Hat Mono, Copyright 2024 The Red Hat Project Authors
+  (https://github.com/RedHatOfficial/RedHatFont).

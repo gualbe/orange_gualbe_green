@@ -26,7 +26,40 @@ RECUADROS = {
     "atencion": ("Atención", "FFF4E5", "C77700"), "objetivo": ("Objetivo", SUAVE, VERDE_HEX),
     "observa": ("Qué observar", "F3F0FA", "6A51A3"), "reto": ("Reto", "FDEFF4", "B0336B"),
     "solucion": ("Solución del reto", "F5F5F5", "666666")}
-TOKEN = re.compile(r"(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`|«[^»]+»)")
+TOKEN = re.compile(r"(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`|«(?:[^«»]|«[^»]*»)+»)")
+
+
+def compone(capturas, name, ancho, recorte=None, marcas=(), margen=16):
+    """La captura ``name``, recortada y con sus marcas. ``ancho``, en cm, fija el cuerpo de los números."""
+    im = Image.open(os.path.join(capturas, name + ".png")).convert("RGB")
+    sitio = os.path.join(capturas, name + ".json")
+    sitio = json.load(open(sitio, encoding="utf-8")) if os.path.exists(sitio) else {}
+    donde = lambda k: sitio[k] if isinstance(k, str) else k
+    x0 = y0 = 0
+    if recorte:
+        r = [donde(k) for k in recorte]
+        x0, y0 = max(min(q[0] for q in r) - margen, 0), max(min(q[1] for q in r) - margen, 0)
+        im = im.crop((x0, y0, min(max(q[0] + q[2] for q in r) + margen, im.width),
+                      min(max(q[1] + q[3] for q in r) + margen, im.height)))
+    draw, k = ImageDraw.Draw(im), im.width / ancho       # píxeles por centímetro
+    radio, letra = .27 * k, ImageFont.truetype("Arial Bold.ttf", int(.36 * k))
+    for n, m in enumerate(marcas, 1):
+        x, y, w, h = donde(m)
+        x, y = x - x0, y - y0
+        draw.rounded_rectangle((x - 4, y - 4, x + w + 4, y + h + 4), .12 * k,
+                               outline="#C2185B", width=max(int(.05 * k), 2))
+    puestos = []
+    for n, m in enumerate(marcas, 1):
+        x, y, w, h = donde(m)
+        cx = min(max(x - x0 + w - radio * .4, radio + 2), im.width - radio - 2)
+        cy = min(max(y - y0 + radio * .2, radio + 2), im.height - radio - 2)
+        while any(abs(cx - a) < 2 * radio and abs(cy - b) < 2 * radio for a, b in puestos):
+            cx -= radio / 4                 # que ningún número tape a otro
+        puestos.append((cx, cy))
+        draw.ellipse((cx - radio, cy - radio, cx + radio, cy + radio), fill="#C2185B",
+                     outline="white", width=max(int(.04 * k), 2))
+        draw.text((cx, cy), str(n), font=letra, fill="white", anchor="mm")
+    return im
 
 
 class Manual:
@@ -290,32 +323,9 @@ class Manual:
     def figura(self, name, pie, ancho=ANCHO - .6, recorte=None, marcas=(), margen=16, borde=True):
         """Captura ``name``. ``recorte`` y ``marcas`` nombran controles de su JSON (o llevan un
         rectángulo): ``recorte`` se queda con lo que los abarca y ``marcas`` les pone número."""
-        im = Image.open(self._png(name)).convert("RGB")
-        sitio = os.path.join(self.capturas, name + ".json")
-        sitio = json.load(open(sitio, encoding="utf-8")) if os.path.exists(sitio) else {}
-        donde = lambda k: sitio[k] if isinstance(k, str) else k
-        x0 = y0 = 0
-        if recorte:
-            r = [donde(k) for k in recorte]
-            x0, y0 = max(min(q[0] for q in r) - margen, 0), max(min(q[1] for q in r) - margen, 0)
-            im = im.crop((x0, y0, min(max(q[0] + q[2] for q in r) + margen, im.width),
-                          min(max(q[1] + q[3] for q in r) + margen, im.height)))
-        draw, k = ImageDraw.Draw(im), im.width / ancho       # píxeles por centímetro
-        radio, letra = .27 * k, ImageFont.truetype("Arial Bold.ttf", int(.36 * k))
-        for n, m in enumerate(marcas, 1):
-            x, y, w, h = donde(m)
-            x, y = x - x0, y - y0
-            draw.rounded_rectangle((x - 4, y - 4, x + w + 4, y + h + 4), .12 * k,
-                                   outline="#C2185B", width=max(int(.05 * k), 2))
-        for n, m in enumerate(marcas, 1):
-            x, y, w, h = donde(m)
-            cx = min(max(x - x0 + w - radio * .4, radio + 2), im.width - radio - 2)
-            cy = min(max(y - y0 + radio * .2, radio + 2), im.height - radio - 2)
-            draw.ellipse((cx - radio, cy - radio, cx + radio, cy + radio), fill="#C2185B",
-                         outline="white", width=max(int(.04 * k), 2))
-            draw.text((cx, cy), str(n), font=letra, fill="white", anchor="mm")
+        im = compone(self.capturas, name, ancho, recorte, marcas, margen)
         if borde:
-            draw.rectangle((0, 0, im.width - 1, im.height - 1), outline="#BDBDBD", width=2)
+            ImageDraw.Draw(im).rectangle((0, 0, im.width - 1, im.height - 1), outline="#BDBDBD", width=2)
         self.figuras += 1
         path = os.path.join(self.trabajo, "fig%02d.png" % self.figuras)
         tope = int(ancho / 2.54 * 260)          # 260 ppp bastan para imprimir

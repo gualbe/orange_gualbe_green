@@ -37,6 +37,7 @@ your own recommendation model.
 A practical guide with nine step-by-step exercises, screenshots and solutions. **The manual is in
 Spanish**; the help of each widget (F1) is in English too:
 
+- [Manual on the web (Spanish)](https://gualbe.github.io/orange_gualbe_green/), with a search box
 - [Manual in PDF (Spanish)](https://github.com/gualbe/orange_gualbe_green/blob/main/manual/Manual_usuario_orange_gualbe_green.pdf)
 - [Manual in Word (Spanish)](https://github.com/gualbe/orange_gualbe_green/blob/main/manual/Manual_usuario_orange_gualbe_green.docx)
 
@@ -114,6 +115,7 @@ entrenar un modelo de recomendación propio.
 
 Guía práctica con nueve ejercicios paso a paso, capturas y soluciones:
 
+- [Manual en la web](https://gualbe.github.io/orange_gualbe_green/), con buscador
 - [Manual en PDF](https://github.com/gualbe/orange_gualbe_green/blob/main/manual/Manual_usuario_orange_gualbe_green.pdf)
 - [Manual en Word](https://github.com/gualbe/orange_gualbe_green/blob/main/manual/Manual_usuario_orange_gualbe_green.docx)
 
@@ -178,6 +180,10 @@ capturas, el esquema, el catálogo, la base de fábrica y los workflows de ejemp
 ```bash
 python -m sphinx -b html doc orangecontrib/orange_gualbe_green/_help/html
 ```
+
+El manual en Word y PDF (`manual/`) y su versión web (`docs/`, que publica GitHub Pages) salen de los
+mismos textos con `manual/fuentes/generar.sh`; no se editan a mano. No confunda `docs/` con `doc/`, la
+ayuda de Orange.
 
 Este repositorio es la **fuente de verdad**. Al publicar una release `vX.Y.Z` en GitHub, el workflow
 `.github/workflows/publish.yml` genera la ayuda, construye el paquete, lo sube a

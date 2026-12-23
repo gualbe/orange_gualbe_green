@@ -19,7 +19,8 @@ Cada versión se publica a la vez en GitHub (release `vX.Y.Z`) y en
 - Corregido: **Dataset Catalog** enseñaba como descripción de muchos conjuntos de PMLB un texto de
   relleno, «None yet. See our contributing guide…». Ahora dice que la fuente no da ninguna
   descripción, también en los ya descargados y en los de OpenML y UCI que la traen vacía.
-- El manual de usuario se ha puesto al día, con un apartado sobre los ejemplos.
+- El manual de usuario se ha puesto al día, con un apartado sobre los ejemplos, y tiene una nueva
+  [versión web](https://gualbe.github.io/orange_gualbe_green/), con buscador y con la ayuda completa de cada widget.
 
 ## 0.1.2 (2026-12-23)
 

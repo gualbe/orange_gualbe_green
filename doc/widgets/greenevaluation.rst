@@ -10,6 +10,7 @@ Green Evaluation
    estimates energy and CO₂.
 
    .. image:: ../images/greenevaluation_en.png
+      :alt: Green Evaluation: the summary, the table and the plot of the energy of each algorithm
 
    **Inputs**: **Data** (a table with one target) and **Recommendation** (optional,
    from :ref:`algorithm recommender`; without it, the widget asks the model in use).
@@ -62,6 +63,7 @@ Green Evaluation
    y el CO₂.
 
    .. image:: ../images/greenevaluation_es.png
+      :alt: Green Evaluation: el resumen, la tabla y el gráfico de la energía de cada algoritmo
 
    **Entradas**: **Data** (una tabla con un objetivo) y **Recommendation** (opcional, de
    :ref:`algorithm recommender`; sin ella, el widget pregunta al modelo en uso).

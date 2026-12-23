@@ -9,6 +9,7 @@ Recommendation Models
    knowledge bases, tests them, and keeps them all with their versions.
 
    .. image:: ../images/recommendationmodels_en.png
+      :alt: Recommendation Models: the table of models and their comparison
 
    **Inputs**: **Knowledge Base** (optional, as many as you like, from
    :ref:`knowledge base`).
@@ -54,6 +55,7 @@ Recommendation Models
    conocimiento, los prueba y los guarda todos con sus versiones.
 
    .. image:: ../images/recommendationmodels_es.png
+      :alt: Recommendation Models: la tabla de modelos y su comparación
 
    **Entradas**: **Knowledge Base** (opcional, tantas como quiera, de
    :ref:`knowledge base`).

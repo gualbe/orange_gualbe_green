@@ -10,6 +10,7 @@ Knowledge Base
    extend and join your own.
 
    .. image:: ../images/knowledgebase_en.png
+      :alt: Knowledge Base: the datasets of the built-in base
 
    **Inputs**: **Datasets** (from :ref:`dataset catalog`) and **Data** (tables with one
    target, as many as you like).
@@ -44,6 +45,7 @@ Knowledge Base
    - *Near copies*: datasets that share most of their columns.
 
    .. image:: ../images/knowledgebase_algorithms_en.png
+      :alt: The Algorithms tab: loss, time and failures of each algorithm
 
    **Families.** Datasets about the same thing (versions, samples, several targets of
    the same data) must share a family. When a model is tested, the whole family is left
@@ -61,6 +63,7 @@ Knowledge Base
    amplían y unen las propias.
 
    .. image:: ../images/knowledgebase_es.png
+      :alt: Knowledge Base: los conjuntos de la base de fábrica
 
    **Entradas**: **Datasets** (de :ref:`dataset catalog`) y **Data** (tablas con un
    objetivo, tantas como quiera).
@@ -95,6 +98,7 @@ Knowledge Base
    - *Casi copias*: conjuntos que comparten la mayoría de sus columnas.
 
    .. image:: ../images/knowledgebase_algorithms_es.png
+      :alt: La pestaña «Algoritmos»: pérdida, tiempo y fallos de cada algoritmo
 
    **Familias.** Los conjuntos sobre lo mismo (versiones, muestras, varios objetivos de los
    mismos datos) deben compartir familia. Al probar un modelo se deja fuera la familia

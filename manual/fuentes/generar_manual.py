@@ -5,8 +5,9 @@
 
     generar_manual.py CARPETA_DE_CAPTURAS CARPETA_DE_SALIDA
 
-Las capturas salen de ejercicios.py y flujos.py. Se genera dos veces: la segunda, con los números
-de página del índice, que se buscan en el PDF de la primera. Necesita python-docx, pypdf y Pillow.
+Las capturas salen de ejercicios.py y flujos.py; generar.sh lo encadena todo, con la versión web.
+Se genera dos veces: la segunda, con los números de página del índice, que se buscan en el PDF de
+la primera. Necesita python-docx, pypdf y Pillow.
 """
 import json
 import os
@@ -584,11 +585,8 @@ api.run(base, [api.Item("iris", lambda: Table("iris"))])      # se puede reanuda
             "(https://archive.ics.uci.edu).")
 
 
-def escribe(capturas, salida, trabajo, paginas):
-    m = Manual(capturas, trabajo, paginas)
-    portada(m)
-    m.titulo(1, "Índice", indice=False)
-    hueco = m.doc.add_paragraph()._p
+def contenido(m):
+    """Todo el manual, menos la portada y el índice. Lo usan el Word y la web (manual_web.py)."""
     introduccion(m)
     primeros_pasos(m)
     widgets(m)
@@ -596,6 +594,14 @@ def escribe(capturas, salida, trabajo, paginas):
     lectura(m)
     problemas(m)
     apendices(m)
+
+
+def escribe(capturas, salida, trabajo, paginas):
+    m = Manual(capturas, trabajo, paginas)
+    portada(m)
+    m.titulo(1, "Índice", indice=False)
+    hueco = m.doc.add_paragraph()._p
+    contenido(m)
     m.pon_indice(hueco)
     m.cabecera_y_pie("Green Computing para Orange · Manual de usuario")
     c = m.doc.core_properties

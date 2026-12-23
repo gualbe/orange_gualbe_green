@@ -9,6 +9,7 @@ Meta-Features
    the recommendation uses, and places it among the datasets the model knows.
 
    .. image:: ../images/metafeatures_en.png
+      :alt: Meta-Features: the numbers that describe a dataset and its place among the known ones
 
    **Inputs**: **Data** (a table with one target) and **Model** (optional, from
    :ref:`recommendation models`; without it, the model in use).
@@ -41,6 +42,7 @@ Meta-Features
    recomendación y lo sitúa entre los conjuntos que conoce el modelo.
 
    .. image:: ../images/metafeatures_es.png
+      :alt: Meta-Features: los números que describen un conjunto y su sitio entre los conocidos
 
    **Entradas**: **Data** (una tabla con un objetivo) y **Model** (opcional, de
    :ref:`recommendation models`; sin él, el modelo en uso).

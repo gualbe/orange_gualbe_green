@@ -10,6 +10,7 @@ Dataset Catalog
    :ref:`knowledge base`.
 
    .. image:: ../images/datasetcatalog_en.png
+      :alt: Dataset Catalog: the filter, the table of datasets, the map of sizes and the details of the chosen one
 
    **Outputs**: **Data**, the first of the chosen datasets that is already on the
    computer, as a table; and **Datasets**, all the chosen ones, for Knowledge Base.
@@ -55,6 +56,7 @@ Dataset Catalog
    medirlos en :ref:`knowledge base`.
 
    .. image:: ../images/datasetcatalog_es.png
+      :alt: Dataset Catalog: el filtro, la tabla de conjuntos, el mapa de tamaños y los detalles del elegido
 
    **Salidas**: **Data**, el primero de los elegidos que ya esté en el ordenador, como
    tabla; y **Datasets**, todos los elegidos, para Knowledge Base, que descarga por su

@@ -9,6 +9,7 @@ Algorithm Recommender
    second, without training any of them.
 
    .. image:: ../images/algorithmrecommender_en.png
+      :alt: Algorithm Recommender: the three recommended algorithms, the table with all of them and the plot of accuracy and time
 
    **Inputs**: **Data** (a table with one target) and **Model** (optional, from
    :ref:`recommendation models`; without it, the model in use).
@@ -53,6 +54,7 @@ Algorithm Recommender
    segundo, sin entrenar ninguno.
 
    .. image:: ../images/algorithmrecommender_es.png
+      :alt: Algorithm Recommender: los tres algoritmos recomendados, la tabla con todos y el gráfico de acierto y tiempo
 
    **Entradas**: **Data** (una tabla con un objetivo) y **Model** (opcional, de
    :ref:`recommendation models`; sin él, el modelo en uso).

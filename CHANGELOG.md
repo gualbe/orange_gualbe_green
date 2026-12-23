@@ -3,6 +3,16 @@
 Cada versión se publica a la vez en GitHub (release `vX.Y.Z`) y en
 [PyPI](https://pypi.org/project/orange-gualbe-green/).
 
+## 0.1.1 (2026-12-23)
+
+- Lo que se dice del modelo de fábrica en clasificación, más preciso en la ayuda, el README y los
+  widgets: la mejora de los tres recomendados juntos está clara; la del primero solo es probable, pero
+  queda en el límite de lo que se puede demostrar. Las cifras y las recomendaciones no cambian.
+- **Recommendation Models**: para dar por clara la mejora del primero solo, y que baste para el
+  veredicto «Mejor que siempre lo mismo», se exige más margen que antes.
+- **Algorithm Recommender**: los textos del panel izquierdo ya no salen cortados por la derecha, y la tabla
+  deja ver entera su última columna.
+
 ## 0.1.0 (2026-12-23)
 
 Primera versión. Seis widgets, con interfaz y ayuda en inglés y español:

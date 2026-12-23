@@ -315,12 +315,16 @@ class RowsTable(QTableView):
             self.fit_columns()
 
     def fit_columns(self):
+        # si la última ya está estirada, se quedaría con ese ancho y no cabrían las demás
+        head = self.horizontalHeader()
+        head.setStretchLastSection(False)
         for i, c in enumerate(self.rows_model.columns):
             if c.width:
                 self.setColumnWidth(i, c.width)
             else:
                 self.resizeColumnToContents(i)
                 self.setColumnWidth(i, min(self.columnWidth(i) + 8, 300))
+        head.setStretchLastSection(True)
 
     def selected(self):
         return [self.rows_model.rows[i.row()]
@@ -506,6 +510,9 @@ def named_bars(p, names, values, colors, texts=None, soft=()):
 
 # -- textos ---------------------------------------------------------------------------
 
+NOTE_WIDTH = 270         # lo más ancho que pide una nota: el panel izquierdo no crece después
+
+
 class Note(QLabel):
     """Texto con formato que ocupa lo que necesita y deja abrir sus enlaces."""
 
@@ -515,6 +522,12 @@ class Note(QLabel):
         self.setTextFormat(Qt.TextFormat.RichText)
         self.setOpenExternalLinks(True)
         self.setTextInteractionFlags(Qt.TextInteractionFlag.TextBrowserInteraction)
+
+    def sizeHint(self):
+        size = super().sizeHint()
+        if size.width() > NOTE_WIDTH:
+            size = QSize(NOTE_WIDTH, self.heightForWidth(NOTE_WIDTH))
+        return size
 
 
 def expectations(validation, task):
@@ -531,14 +544,23 @@ def expectations(validation, task):
               "three</b>.").format(v["datasets"], metric_name(v["metric"]), num(v["top1"], 3),
                                    num(v["top3"], 3))
     name = esc(algorithm_name(task, v["fixed_name"]))
-    one, three = v["gain1_low"] > 0, v["gain3_low"] > 0
+    likely, three = v["gain1_low"] > 0, v["gain3_low"] > 0
+    one = _validation(v).first_is_clear
     text += "<br>" + tr("Always using {} would lose {}, and always the same three, {}.").format(
         name, num(v["fixed1"], 3), num(v["fixed3"], 3)) + " "
     if one and three:
-        text += tr("The improvement is small but clear.")
-    elif one or three:
-        text += tr("The improvement is only clear for the first one.") if one else \
-            tr("The improvement is only clear for the three together.")
+        text += tr("The improvement is clear, both for the first one alone and for the three "
+                   "together.")
+    elif likely and three:
+        text += tr("The improvement is clear for the three together; for the first one alone, "
+                   "only likely.")
+    elif three:
+        text += tr("The improvement is only clear for the three together.")
+    elif one:
+        text += tr("The improvement is only clear for the first one.")
+    elif likely:
+        text += tr("The first one alone is likely to improve on that; for the three together "
+                   "there is no proven difference.")
     elif verdict(v) == "worse":
         text += tr("<b>This model is worse than that: do not rely on it.</b>")
     else:
@@ -548,10 +570,12 @@ def expectations(validation, task):
 
 def verdict(validation):
     """``better``, ``unclear`` o ``worse`` que no usar modelo; ``None`` si no se ha validado."""
+    return _validation(validation).verdict if tested(validation) else None
+
+
+def _validation(values):
     from ..core.validation import Validation
-    if not tested(validation):
-        return None
-    return Validation(**validation).verdict
+    return Validation(**values)
 
 
 def tested(validation):

@@ -28,8 +28,9 @@ Recommendation Models
    - *One at random*, to have the scale.
 
    The **verdict** takes chance into account: *Better than always the same* only appears
-   if the improvement is clear. If the model does worse, the widget says so: do not use
-   it.
+   if the improvement is clear. That of the first one alone depends more on how the
+   datasets are split, so it needs a wider margin; without it, the widget only calls it
+   likely. If the model does worse, the widget says so: do not use it.
 
    Training twice with the same base can give slightly different figures, because the
    datasets are split at random for the test. **Test it five times** repeats it with other
@@ -72,7 +73,9 @@ Recommendation Models
    - *Uno al azar*, para tener la escala.
 
    El **veredicto** tiene en cuenta el azar: *Mejor que siempre lo mismo* solo aparece si la
-   mejora es clara. Si el modelo va peor, el widget lo dice: no lo use.
+   mejora es clara. La del primero solo depende más de cómo se repartan los conjuntos, así
+   que se le exige más margen; si no lo tiene, el widget solo la llama probable. Si el modelo
+   va peor, el widget lo dice: no lo use.
 
    Entrenar dos veces con la misma base puede dar cifras algo distintas, porque los
    conjuntos se reparten al azar para la prueba. **Probarlo cinco veces** la repite con

@@ -14,6 +14,7 @@ import weakref
 
 from AnyQt.QtCore import QEvent
 from AnyQt.QtSvg import QSvgRenderer
+from AnyQt.QtWidgets import QScrollArea
 from Orange.data import Table
 from Orange.widgets.settings import Setting
 from Orange.widgets.widget import OWWidget
@@ -78,6 +79,28 @@ t.set_rows([("c", 5.0), ("e", 9.0)])
 check(t.selected_keys() == ["c"] and nombres() == ["e", "c"] and not cambios,
       "cambiar las filas conserva el orden y la selección, sin avisar")
 t.deleteLater()
+
+# - el panel izquierdo no recorta sus textos, que llegan después de abrirse -
+for idioma in ("es", "en"):
+    i18n.set_language(idioma, persist=False)
+    for cls in TODOS:
+        for datos in (heart, Table("housing")) if cls in CON_DATOS else (None,):
+            w, _ = abre(cls)
+            w.show()
+            eventos()
+            if datos is not None:
+                w.set_data(datos)
+                w.handleNewSignals()
+            espera(w)
+            w.resize(w.sizeHint())      # más baja, Orange resta el hueco de la barra
+            eventos()
+            panel = w.controlArea
+            while not isinstance(panel, QScrollArea):
+                panel = panel.parentWidget()
+            check(w.controlArea.width() <= panel.viewport().width(), "%s (%s, %s): cabe (%d en %d)" % (
+                cls.name, idioma, datos and datos.name, w.controlArea.width(),
+                panel.viewport().width()))
+            cierra(w)
 
 # - ajustes que no valen -
 MALOS = {

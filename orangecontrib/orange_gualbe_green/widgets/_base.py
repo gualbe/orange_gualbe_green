@@ -9,6 +9,7 @@ from Orange.widgets.widget import Msg, OWWidget
 
 from ..core.cancel import Cancelled
 from ..i18n import LocalizedError, get_language, tr
+from ._common import NOTE_WIDTH
 from ._concurrent import ReleasingConcurrentMixin
 from ._i18n_qt import I18nMixin
 
@@ -29,8 +30,9 @@ class GreenWidget(OWWidget, ReleasingConcurrentMixin, I18nMixin, openclass=True)
         OWWidget.__init__(self)
         ReleasingConcurrentMixin.__init__(self)
         # Orange da al panel el ancho que pide su contenido al abrirse, cuando los textos aún
-        # están vacíos: con esto pide siempre lo suficiente
-        self.controlArea.layout().addItem(QSpacerItem(270, 0))
+        # están vacíos: con esto pide siempre lo suficiente (una nota y los márgenes de su
+        # recuadro)
+        self.controlArea.layout().addItem(QSpacerItem(NOTE_WIDTH + 14, 0))
         self._pending = None
         self._soon = QTimer(self, singleShot=True)      # muere con el widget
         self._soon.timeout.connect(self._call_pending)

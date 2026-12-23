@@ -12,6 +12,7 @@ import numpy as np
 from Orange.evaluation import CrossValidation
 
 from orangecontrib.orange_gualbe_green import api
+from orangecontrib.orange_gualbe_green.widgets._common import expectations, verdict
 from orangecontrib.orange_gualbe_green.widgets._shared import bus, store
 from orangecontrib.orange_gualbe_green.widgets.owalgorithmrecommender import \
     OWAlgorithmRecommender
@@ -166,4 +167,17 @@ espera(m)
 check(any(r["key"].startswith("mark_") and np.isfinite(r["value"])
           for r in m.table.rows_model.rows), "modelos rápidos")
 cierra(m)
+
+# lo que se dice de un modelo: a la mejora del primero solo se le pide más margen
+v = store().load_model("factory").validation
+check("clear for the three together; for the first one alone, only likely"
+      in expectations(v["classification"], "classification"), "clasificación: claro, el trío")
+check("no proven difference" in expectations(v["regression"], "regression"), "regresión: nada claro")
+seguro = dict(v["classification"], gain1_low=.004)
+check("both for the first one alone and" in expectations(seguro, "classification"), "los dos claros")
+check("only clear for the first" in expectations(dict(seguro, gain3_low=-.001), "classification"),
+      "solo el primero, claro")
+solo = dict(v["classification"], gain3_low=-.001)
+check("likely" in expectations(solo, "classification") and verdict(solo) == "unclear",
+      "solo el primero: probable, y el veredicto no presume")
 fin()

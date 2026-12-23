@@ -44,11 +44,13 @@ How it works / Cómo funciona
      first one alone loses, and trying them takes about half the time of trying
      all the algorithms (52 % less in classification and 57 % less in
      regression).
-   - **In classification** the improvement over always using the same algorithms
-     is clear but small (95 % interval: between 0.001 and 0.010 for the first
-     one, and between 0.001 and 0.005 for the three). The three also take 31 %
-     less time than the three fixed ones. The first one alone, on the other hand,
-     takes 32 % more time than XGBoost.
+   - **In classification** the three improve on always using the same three by a
+     small but clear margin (95 % interval: between 0.001 and 0.005), and they
+     take 31 % less time.
+   - **The first one alone**, in classification, probably improves on always using
+     XGBoost, but that is at the limit of what can be shown: the interval goes from
+     0.001 to 0.010 in this test, and practically reaches zero in a second one, made
+     separately with other splits of the datasets. It also takes 32 % more time than XGBoost.
    - **In regression** there is no proven difference from always using CatBoost,
      or always the same three.
 
@@ -143,10 +145,13 @@ How it works / Cómo funciona
    - **Use los tres.** El mejor de los tres pierde alrededor de un tercio que el
      primero solo, y probarlos lleva cerca de la mitad de tiempo que probar todos
      los algoritmos (un 52 % menos en clasificación y un 57 % menos en regresión).
-   - **En clasificación**, la mejora frente a usar siempre los mismos algoritmos es
-     clara, pero pequeña (intervalo del 95 %: entre 0,001 y 0,010 con el primero y
-     entre 0,001 y 0,005 con los tres). Los tres tardan, además, un 31 % menos que
-     los tres fijos. El primero solo, en cambio, tarda un 32 % más que XGBoost.
+   - **En clasificación**, los tres mejoran a usar siempre los mismos tres por un
+     margen pequeño, pero claro (intervalo del 95 %: entre 0,001 y 0,005), y tardan
+     un 31 % menos.
+   - **El primero solo**, en clasificación, probablemente mejora a usar siempre
+     XGBoost, pero queda en el límite de lo que se puede demostrar: el intervalo va
+     de 0,001 a 0,010 en esta prueba y prácticamente llega a cero en una segunda, hecha
+     aparte con otros repartos de los conjuntos. Además, tarda un 32 % más que XGBoost.
    - **En regresión** no hay una diferencia demostrada con usar siempre CatBoost, o
      siempre los mismos tres.
 

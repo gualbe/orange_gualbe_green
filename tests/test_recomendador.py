@@ -6,6 +6,7 @@ from _util import carpeta, check, fin, lanza, tabla
 from _datos import llenar
 
 import os
+from dataclasses import replace
 
 import numpy as np
 
@@ -75,6 +76,12 @@ v, detalle = validate(datos, folds=5, n_trees=100)
 check(v.top1 < v.fixed1 < v.random1 and v.top3 <= v.top1 and v.gain1_low > 0
       and v.verdict == "better", "mejora la referencia y se dice: %.3f < %.3f" % (v.top1, v.fixed1))
 check(v.failure_auc > .9 and v.time_error < 1.5 and .5 < v.coverage <= 1, "fallos, tiempo, intervalo")
+
+# al primero solo se le pide más margen que al trío para dar su mejora por clara
+caso = lambda uno, tres: replace(v, gain1=.005, gain1_low=uno, gain3=.003, gain3_low=tres).verdict
+check([caso(.001, .001), caso(-.001, .001), caso(.001, -.001), caso(.004, -.001),
+       caso(-.001, -.001)] == ["better", "better", "unclear", "better", "unclear"],
+      "el primero solo necesita más margen")
 
 # varias particiones: medias, y un intervalo que no se estrecha por repetir
 v3, detalle = validate(datos, folds=5, n_trees=60, repeats=3)

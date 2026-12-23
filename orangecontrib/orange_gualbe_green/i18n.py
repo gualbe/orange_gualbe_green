@@ -311,9 +311,16 @@ ES = {
         "tres</b>.",
     "Always using {} would lose {}, and always the same three, {}.":
         "Usar siempre {} perdería {}, y siempre los mismos tres, {}.",
-    "The improvement is small but clear.": "La mejora es pequeña, pero clara.",
+    "The improvement is clear, both for the first one alone and for the three together.":
+        "La mejora está clara, tanto con el primero solo como con los tres juntos.",
     "The improvement is only clear for the first one.":
         "La mejora solo está clara con el primero.",
+    "The improvement is clear for the three together; for the first one alone, only likely.":
+        "La mejora está clara con los tres juntos; con el primero solo, es únicamente probable.",
+    "The first one alone is likely to improve on that; for the three together there is no "
+    "proven difference.":
+        "El primero solo probablemente lo mejora; con los tres juntos no hay una diferencia "
+        "demostrada.",
     "The improvement is only clear for the three together.":
         "La mejora solo está clara con los tres juntos.",
     "<b>This model is worse than that: do not rely on it.</b>":

@@ -193,7 +193,7 @@ class OWRecommendationModels(GreenWidget):
         self.read()
 
     def sizeHint(self):
-        return QSize(1380, 760)
+        return QSize(1400, 760)
 
     @staticmethod
     def _verdict(row, task):

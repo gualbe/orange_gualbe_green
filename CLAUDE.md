@@ -96,10 +96,13 @@ Detalles que importan:
   complementan.
 - **Qué puede prometer el modelo de fábrica** (validación por familias, 5 particiones; pérdida de
   MCC o R² frente al mejor de cada conjunto; widget, ayuda y README deben decir esto y no más):
-  clasificación, el primero 0,0302 frente a 0,0355 de «siempre xgboost» (mejora de 0,0013 a 0,0101)
-  y el trío 0,0109 frente a 0,0136 (de 0,0007 a 0,0049): mejora clara pero pequeña. Regresión, 0,0232
-  frente a 0,0244 de «siempre catboost» y 0,0083 frente a 0,0095: sin diferencia demostrada. En
-  las dos, lo que se destaca es el trío: pierde alrededor de un tercio que el primero.
+  clasificación, el trío 0,0109 frente a 0,0136 (mejora de 0,0007 a 0,0049): clara pero pequeña. El
+  primero, 0,0302 frente a 0,0355 de «siempre xgboost» (de 0,0013 a 0,0101): solo probable. Con la
+  validación independiente de la coordinadora (`fabrica.py`) y 24 particiones, su límite inferior es
+  0,0002, y de cada dos grupos de seis particiones uno incluye el cero; el del trío, 0,0011, siempre
+  por encima. Por eso `Validation.first_is_clear` pide más margen al primero. Regresión, el trío
+  0,0083 frente a 0,0095 y el primero 0,0232 frente a 0,0244 de «siempre catboost»: sin diferencia
+  demostrada. En las dos, lo que se destaca es el trío: pierde alrededor de un tercio que el primero.
 - En la validación, la referencia fija juega con las reglas del modelo: si los límites rechazaron
   su algoritmo en un conjunto, usa el siguiente. Antes pagaba la peor pérdida y nuestra ventaja en
   clasificación parecía casi el doble.

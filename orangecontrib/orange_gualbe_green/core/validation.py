@@ -51,9 +51,19 @@ class Validation:
         return asdict(self)
 
     @property
+    def first_is_clear(self):
+        """Si la mejora del primero solo está clara, y no es únicamente probable.
+
+        El intervalo no recoge lo que cambia al repartir los conjuntos de otra forma, y en el
+        primero solo es bastante: por eso se le pide que ni el extremo inferior baje de la
+        mitad de la mejora media.
+        """
+        return self.gain1_low > 0 and self.gain1_low >= self.gain1 / 2
+
+    @property
     def verdict(self):
         """``better``, ``unclear`` o ``worse`` que las referencias sin modelo."""
-        if (self.gain1_low > 0 and self.gain3 >= 0) or (self.gain3_low > 0 and self.gain1 >= 0):
+        if (self.first_is_clear and self.gain3 >= 0) or (self.gain3_low > 0 and self.gain1 >= 0):
             return "better"
         if max(self.gain1, self.gain3) <= 0 and self.gain1 + self.gain3 < -1e-4:
             return "worse"

@@ -53,7 +53,8 @@ much worse its choice is, on average, than the best algorithm of each dataset:
 | One at random | 0.092 | 0.096 |
 
 The way to use it is to **try the three**: that takes about half the time of trying them all. In
-classification the improvement over a fixed choice is clear but small; in regression there is no proven
+classification, the three improve on a fixed choice by a small but clear margin; the first one alone
+probably does too, but that is at the limit of what the tests can show. In regression there is no proven
 difference. Energy and CO₂ are estimates (formula of
 [Green Algorithms](https://doi.org/10.1002/advs.202100707), electricity data from
 [Ember](https://ember-energy.org/)), not the reading of a meter.
@@ -116,8 +117,9 @@ lo que pierde de media su elección frente al mejor algoritmo de cada conjunto:
 | Uno al azar | 0,092 | 0,096 |
 
 Lo que conviene es **probar los tres**: lleva cerca de la mitad de tiempo que probarlos todos. En
-clasificación, la mejora frente a una elección fija es clara, pero pequeña; en regresión no hay una
-diferencia demostrada. La energía y el CO₂ son estimaciones (fórmula de
+clasificación, los tres mejoran a una elección fija por un margen pequeño, pero claro; el primero solo
+probablemente también, pero queda en el límite de lo que las pruebas pueden demostrar. En regresión no
+hay una diferencia demostrada. La energía y el CO₂ son estimaciones (fórmula de
 [Green Algorithms](https://doi.org/10.1002/advs.202100707), datos de electricidad de
 [Ember](https://ember-energy.org/)), no la lectura de un contador.
 

@@ -26,6 +26,14 @@ pip install orange_gualbe_green
 It needs nothing but Orange. XGBoost and CatBoost are recommended only if they are installed (the
 Orange application includes them).
 
+### User manual
+
+A practical guide with nine step-by-step exercises, screenshots and solutions. **The manual is in
+Spanish**; the help of each widget (F1) is in English too:
+
+- [Manual in PDF (Spanish)](https://github.com/gualbe/orange_gualbe_green/blob/main/manual/Manual_usuario_orange_gualbe_green.pdf)
+- [Manual in Word (Spanish)](https://github.com/gualbe/orange_gualbe_green/blob/main/manual/Manual_usuario_orange_gualbe_green.docx)
+
 ### Widgets
 
 | Widget | What it does |
@@ -89,6 +97,13 @@ pip install orange_gualbe_green
 
 No necesita nada más que Orange. XGBoost y CatBoost solo se recomiendan si están instalados (la
 aplicación Orange los trae).
+
+### Manual de usuario
+
+Guía práctica con nueve ejercicios paso a paso, capturas y soluciones:
+
+- [Manual en PDF](https://github.com/gualbe/orange_gualbe_green/blob/main/manual/Manual_usuario_orange_gualbe_green.pdf)
+- [Manual en Word](https://github.com/gualbe/orange_gualbe_green/blob/main/manual/Manual_usuario_orange_gualbe_green.docx)
 
 ### Widgets
 

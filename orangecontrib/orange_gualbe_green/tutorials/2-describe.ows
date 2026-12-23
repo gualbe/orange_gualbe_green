@@ -1,0 +1,55 @@
+<?xml version='1.0' encoding='utf-8'?>
+<scheme version="2.0" title="Green Computing 2: is this dataset like the known ones?" description="Meta-Features describes two datasets with numbers and compares them with those the recommendation learned from. / Meta-Features describe dos conjuntos de datos con números y los compara con aquellos de los que aprendió la recomendación.">
+	<nodes>
+		<node id="0" name="File" qualified_name="Orange.widgets.data.owfile.OWFile" project_name="Orange3" version="" title="Heart disease" position="(110, 190)" />
+		<node id="1" name="File" qualified_name="Orange.widgets.data.owfile.OWFile" project_name="Orange3" version="" title="Yeast genes" position="(110, 320)" />
+		<node id="2" name="Meta-Features" qualified_name="orangecontrib.orange_gualbe_green.widgets.owmetafeatures.OWMetaFeatures" project_name="orange_gualbe_green" version="" title="Meta-Features (heart)" position="(330, 190)" />
+		<node id="3" name="Meta-Features" qualified_name="orangecontrib.orange_gualbe_green.widgets.owmetafeatures.OWMetaFeatures" project_name="orange_gualbe_green" version="" title="Meta-Features (genes)" position="(330, 320)" />
+		<node id="4" name="Concatenate" qualified_name="Orange.widgets.data.owconcatenate.OWConcatenate" project_name="Orange3" version="" title="Concatenate" position="(560, 255)" />
+		<node id="5" name="Data Table" qualified_name="Orange.widgets.data.owtable.OWTable" project_name="Orange3" version="" title="Both together" position="(760, 255)" />
+	</nodes>
+	<links>
+		<link id="0" source_node_id="0" sink_node_id="2" source_channel="Data" sink_channel="Data" enabled="true" source_channel_id="data" sink_channel_id="data" />
+		<link id="1" source_node_id="1" sink_node_id="3" source_channel="Data" sink_channel="Data" enabled="true" source_channel_id="data" sink_channel_id="data" />
+		<link id="2" source_node_id="2" sink_node_id="4" source_channel="Meta-Features" sink_channel="Additional Data" enabled="true" source_channel_id="meta" sink_channel_id="additional_data" />
+		<link id="3" source_node_id="3" sink_node_id="4" source_channel="Meta-Features" sink_channel="Additional Data" enabled="true" source_channel_id="meta" sink_channel_id="additional_data" />
+		<link id="4" source_node_id="4" sink_node_id="5" source_channel="Data" sink_channel="Data" enabled="true" source_channel_id="data" sink_channel_id="data" />
+	</links>
+	<annotations>
+		<text id="0" type="text/plain" rect="(60, 20, 390, 115)" font-family="Helvetica" font-size="14">Open both Meta-Features: they describe any dataset with the same numbers. In the map, the star is this dataset and the dots, those the model knows.
+
+Abra los dos Meta-Features: describen cualquier conjunto con los mismos números. En el mapa, la estrella es este conjunto y los puntos, los que conoce el modelo.</text>
+		<text id="1" type="text/plain" rect="(500, 20, 390, 115)" font-family="Helvetica" font-size="14">The table shows both together, one row per dataset: number of rows and columns, gaps, classes, relation with the target…
+
+La tabla los enseña juntos, una fila por conjunto: número de filas y columnas, huecos, clases, relación con el objetivo…</text>
+		<text id="2" type="text/plain" rect="(60, 410, 830, 115)" font-family="Helvetica" font-size="14">The heart data are not unusual: the model learned from them. The genes are more unusual than most of the known datasets: few rows for so many columns, and almost all with gaps. The more unusual, the more caution with the recommendation.
+
+Los datos del corazón no son raros: el modelo aprendió de ellos. Los genes son más raros que la mayoría de los conjuntos conocidos: pocas filas para tantas columnas, y casi todas con huecos. Cuanto más raros, más cautela con la recomendación.</text>
+	</annotations>
+	<thumbnail />
+	<node_properties>
+		<properties node_id="0" format="pickle">gASVTwEAAAAAAAB9lCiMEmNvbnRyb2xBcmVhVmlzaWJsZZSIjAxyZWNlbnRfcGF0aHOUXZSMHm9y
+YW5nZXdpZGdldC51dGlscy5maWxlZGlhbG9nc5SMClJlY2VudFBhdGiUk5QpgZR9lCiMB2Fic3Bh
+dGiUjACUjAZwcmVmaXiUjA9zYW1wbGUtZGF0YXNldHOUjAdyZWxwYXRolIwRaGVhcnRfZGlzZWFz
+ZS50YWKUjAV0aXRsZZRoCowFc2hlZXSUaAqMC2ZpbGVfZm9ybWF0lE51YmGMC3JlY2VudF91cmxz
+lF2UjBNzYXZlZFdpZGdldEdlb21ldHJ5lE6MC3NoZWV0X25hbWVzlH2UjAZzb3VyY2WUSwCMA3Vy
+bJRoCowNZG9tYWluX2VkaXRvcpR9lIwLX192ZXJzaW9uX1+USwGMEGNvbnRleHRfc2V0dGluZ3OU
+XZR1Lg==
+</properties>
+		<properties node_id="1" format="pickle">gASVUAEAAAAAAAB9lCiMEmNvbnRyb2xBcmVhVmlzaWJsZZSIjAxyZWNlbnRfcGF0aHOUXZSMHm9y
+YW5nZXdpZGdldC51dGlscy5maWxlZGlhbG9nc5SMClJlY2VudFBhdGiUk5QpgZR9lCiMB2Fic3Bh
+dGiUjACUjAZwcmVmaXiUjA9zYW1wbGUtZGF0YXNldHOUjAdyZWxwYXRolIwSYnJvd24tc2VsZWN0
+ZWQudGFilIwFdGl0bGWUaAqMBXNoZWV0lGgKjAtmaWxlX2Zvcm1hdJROdWJhjAtyZWNlbnRfdXJs
+c5RdlIwTc2F2ZWRXaWRnZXRHZW9tZXRyeZROjAtzaGVldF9uYW1lc5R9lIwGc291cmNllEsAjAN1
+cmyUaAqMDWRvbWFpbl9lZGl0b3KUfZSMC19fdmVyc2lvbl9flEsBjBBjb250ZXh0X3NldHRpbmdz
+lF2UdS4=
+</properties>
+		<properties node_id="2" format="literal">{'controlAreaVisible': True, 'landmarks': False, 'savedWidgetGeometry': None, 'splitter_state': b'', '__version__': 1}</properties>
+		<properties node_id="3" format="literal">{'controlAreaVisible': True, 'landmarks': False, 'savedWidgetGeometry': None, 'splitter_state': b'', '__version__': 1}</properties>
+		<properties node_id="4" format="literal">{'append_source_column': False, 'auto_commit': True, 'controlAreaVisible': True, 'ignore_compute_value': False, 'ignore_names': False, 'merge_type': 0, 'savedWidgetGeometry': None, 'source_attr_name': 'Source ID', 'source_column_role': 0, '__version__': 1}</properties>
+		<properties node_id="5" format="literal">{'auto_commit': True, 'color_by_class': True, 'controlAreaVisible': True, 'savedWidgetGeometry': None, 'select_rows': True, 'show_attribute_labels': True, 'show_distributions': False, 'stored_selection': {'rows': [], 'columns': []}, 'stored_sort': [], '__version__': 1}</properties>
+	</node_properties>
+	<session_state>
+		<window_groups />
+	</session_state>
+</scheme>

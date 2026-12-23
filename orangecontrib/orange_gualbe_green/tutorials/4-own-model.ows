@@ -1,0 +1,58 @@
+<?xml version='1.0' encoding='utf-8'?>
+<scheme version="2.0" title="Green Computing 4: a recommendation model with your own data" description="Knowledge Base measures new datasets, Recommendation Models learns from them, and Algorithm Recommender uses the new model. / Knowledge Base mide conjuntos nuevos, Recommendation Models aprende de ellos y Algorithm Recommender usa el modelo nuevo.">
+	<nodes>
+		<node id="0" name="File" qualified_name="Orange.widgets.data.owfile.OWFile" project_name="Orange3" version="" title="Your data (zoo)" position="(110, 210)" />
+		<node id="1" name="Dataset Catalog" qualified_name="orangecontrib.orange_gualbe_green.widgets.owdatasetcatalog.OWDatasetCatalog" project_name="orange_gualbe_green" version="" title="Dataset Catalog" position="(110, 340)" />
+		<node id="2" name="Knowledge Base" qualified_name="orangecontrib.orange_gualbe_green.widgets.owknowledgebase.OWKnowledgeBase" project_name="orange_gualbe_green" version="" title="Knowledge Base" position="(330, 270)" />
+		<node id="3" name="Recommendation Models" qualified_name="orangecontrib.orange_gualbe_green.widgets.owrecommendationmodels.OWRecommendationModels" project_name="orange_gualbe_green" version="" title="Recommendation Models" position="(560, 210)" />
+		<node id="4" name="File" qualified_name="Orange.widgets.data.owfile.OWFile" project_name="Orange3" version="" title="Other data" position="(560, 340)" />
+		<node id="5" name="Algorithm Recommender" qualified_name="orangecontrib.orange_gualbe_green.widgets.owalgorithmrecommender.OWAlgorithmRecommender" project_name="orange_gualbe_green" version="" title="Algorithm Recommender" position="(800, 270)" />
+	</nodes>
+	<links>
+		<link id="0" source_node_id="0" sink_node_id="2" source_channel="Data" sink_channel="Data" enabled="true" source_channel_id="data" sink_channel_id="data" />
+		<link id="1" source_node_id="1" sink_node_id="2" source_channel="Datasets" sink_channel="Datasets" enabled="true" source_channel_id="chosen" sink_channel_id="chosen" />
+		<link id="2" source_node_id="2" sink_node_id="3" source_channel="Knowledge Base" sink_channel="Knowledge Base" enabled="true" source_channel_id="base" sink_channel_id="bases" />
+		<link id="3" source_node_id="3" sink_node_id="5" source_channel="Model" sink_channel="Model" enabled="true" source_channel_id="model" sink_channel_id="model" />
+		<link id="4" source_node_id="4" sink_node_id="5" source_channel="Data" sink_channel="Data" enabled="true" source_channel_id="data" sink_channel_id="data" />
+	</links>
+	<annotations>
+		<text id="0" type="text/plain" rect="(60, 20, 830, 145)" font-family="Helvetica" font-size="14">1. In Knowledge Base, press “Copy…” (the built-in base cannot be changed) and then “Measure”, to try every algorithm.
+2. In Recommendation Models, type a name and press “Train”.
+3. Algorithm Recommender now recommends with your model.
+
+1. En Knowledge Base, pulse «Copiar…» (la de fábrica no se puede cambiar) y luego «Medir», para probar todos los algoritmos.
+2. En Recommendation Models, escriba un nombre y pulse «Entrenar».
+3. Algorithm Recommender ya recomienda con su modelo.</text>
+		<text id="1" type="text/plain" rect="(60, 430, 400, 145)" font-family="Helvetica" font-size="14">For more datasets, open Dataset Catalog. The list it shows is already in the built-in base: for others, choose OpenML, PMLB or UCI and press “Get the list”. The network is not used until then.
+
+Para añadir más, abra Dataset Catalog. La lista que enseña ya está en la base de fábrica: para otros, elija OpenML, PMLB o UCI y pulse «Pedir la lista». Hasta entonces no se usa la red.</text>
+		<text id="2" type="text/plain" rect="(500, 430, 390, 145)" font-family="Helvetica" font-size="14">One dataset hardly changes the model: add dozens from your field. The verdict may change by chance; with “Test it five times” it depends less on it.
+
+Un conjunto apenas cambia el modelo: añada decenas de su campo. El veredicto puede variar por azar; con «Probarlo cinco veces» depende menos de él.</text>
+	</annotations>
+	<thumbnail />
+	<node_properties>
+		<properties node_id="0" format="pickle">gASVRQEAAAAAAAB9lCiMEmNvbnRyb2xBcmVhVmlzaWJsZZSIjAxyZWNlbnRfcGF0aHOUXZSMHm9y
+YW5nZXdpZGdldC51dGlscy5maWxlZGlhbG9nc5SMClJlY2VudFBhdGiUk5QpgZR9lCiMB2Fic3Bh
+dGiUjACUjAZwcmVmaXiUjA9zYW1wbGUtZGF0YXNldHOUjAdyZWxwYXRolIwHem9vLnRhYpSMBXRp
+dGxllGgKjAVzaGVldJRoCowLZmlsZV9mb3JtYXSUTnViYYwLcmVjZW50X3VybHOUXZSME3NhdmVk
+V2lkZ2V0R2VvbWV0cnmUTowLc2hlZXRfbmFtZXOUfZSMBnNvdXJjZZRLAIwDdXJslGgKjA1kb21h
+aW5fZWRpdG9ylH2UjAtfX3ZlcnNpb25fX5RLAYwQY29udGV4dF9zZXR0aW5nc5RdlHUu
+</properties>
+		<properties node_id="1" format="literal">{'chosen_by_source': {}, 'controlAreaVisible': True, 'folder_path': '', 'max_columns': 0, 'max_mb': 200, 'max_rows': 0, 'min_rows': 0, 'one_per_family': False, 'only_open': False, 'savedWidgetGeometry': None, 'search_text': '', 'source_key': 'curated', 'splitter_state': b'', 'suite': '', 'task_filter': '', '__version__': 1}</properties>
+		<properties node_id="2" format="literal">{'base_key': 'factory', 'controlAreaVisible': True, 'current_tab': 0, 'max_rows': 50000, 'minutes': 10.0, 'retry': False, 'savedWidgetGeometry': None, 'workers': 0, '__version__': 1}</properties>
+		<properties node_id="3" format="literal">{'chosen_model': (), 'controlAreaVisible': True, 'savedWidgetGeometry': None, 'splitter_state': b'', 'thorough': False, 'ticked': [], '__version__': 1}</properties>
+		<properties node_id="4" format="pickle">gASVUAEAAAAAAAB9lCiMEmNvbnRyb2xBcmVhVmlzaWJsZZSIjAxyZWNlbnRfcGF0aHOUXZSMHm9y
+YW5nZXdpZGdldC51dGlscy5maWxlZGlhbG9nc5SMClJlY2VudFBhdGiUk5QpgZR9lCiMB2Fic3Bh
+dGiUjACUjAZwcmVmaXiUjA9zYW1wbGUtZGF0YXNldHOUjAdyZWxwYXRolIwSYnJvd24tc2VsZWN0
+ZWQudGFilIwFdGl0bGWUaAqMBXNoZWV0lGgKjAtmaWxlX2Zvcm1hdJROdWJhjAtyZWNlbnRfdXJs
+c5RdlIwTc2F2ZWRXaWRnZXRHZW9tZXRyeZROjAtzaGVldF9uYW1lc5R9lIwGc291cmNllEsAjAN1
+cmyUaAqMDWRvbWFpbl9lZGl0b3KUfZSMC19fdmVyc2lvbl9flEsBjBBjb250ZXh0X3NldHRpbmdz
+lF2UdS4=
+</properties>
+		<properties node_id="5" format="literal">{'controlAreaVisible': True, 'measure': '', 'savedWidgetGeometry': None, 'send_what': 'trio', 'splitter_state': b'', 'time_weight': 0, '__version__': 1}</properties>
+	</node_properties>
+	<session_state>
+		<window_groups />
+	</session_state>
+</scheme>

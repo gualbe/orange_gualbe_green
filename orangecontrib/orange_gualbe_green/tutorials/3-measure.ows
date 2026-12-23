@@ -1,0 +1,51 @@
+<?xml version='1.0' encoding='utf-8'?>
+<scheme version="2.0" title="Green Computing 3: measure accuracy, time, energy and CO₂" description="Green Evaluation trains the three recommended algorithms when you press Measure, and the best one is checked with rows set apart. / Green Evaluation entrena los tres recomendados al pulsar «Medir», y el mejor se comprueba con filas apartadas.">
+	<nodes>
+		<node id="0" name="File" qualified_name="Orange.widgets.data.owfile.OWFile" project_name="Orange3" version="" title="File" position="(90, 260)" />
+		<node id="1" name="Data Sampler" qualified_name="Orange.widgets.data.owdatasampler.OWDataSampler" project_name="Orange3" version="" title="Set 30% apart" position="(240, 260)" />
+		<node id="2" name="Algorithm Recommender" qualified_name="orangecontrib.orange_gualbe_green.widgets.owalgorithmrecommender.OWAlgorithmRecommender" project_name="orange_gualbe_green" version="" title="Algorithm Recommender" position="(420, 150)" />
+		<node id="3" name="Green Evaluation" qualified_name="orangecontrib.orange_gualbe_green.widgets.owgreenevaluation.OWGreenEvaluation" project_name="orange_gualbe_green" version="" title="Green Evaluation" position="(610, 220)" />
+		<node id="4" name="Calibrated Learner" qualified_name="Orange.widgets.model.owcalibratedlearner.OWCalibratedLearner" project_name="Orange3" version="" title="Train the best" position="(770, 320)" />
+		<node id="5" name="Predictions" qualified_name="Orange.widgets.evaluate.owpredictions.OWPredictions" project_name="Orange3" version="" title="Predictions" position="(920, 420)" />
+	</nodes>
+	<links>
+		<link id="0" source_node_id="0" sink_node_id="1" source_channel="Data" sink_channel="Data" enabled="true" source_channel_id="data" sink_channel_id="data" />
+		<link id="1" source_node_id="1" sink_node_id="2" source_channel="Data Sample" sink_channel="Data" enabled="true" source_channel_id="data_sample" sink_channel_id="data" />
+		<link id="2" source_node_id="1" sink_node_id="3" source_channel="Data Sample" sink_channel="Data" enabled="true" source_channel_id="data_sample" sink_channel_id="data" />
+		<link id="3" source_node_id="2" sink_node_id="3" source_channel="Recommendation" sink_channel="Recommendation" enabled="true" source_channel_id="advice" sink_channel_id="advice" />
+		<link id="4" source_node_id="3" sink_node_id="4" source_channel="Best Learner" sink_channel="Base Learner" enabled="true" source_channel_id="best" sink_channel_id="base_learner" />
+		<link id="5" source_node_id="1" sink_node_id="4" source_channel="Data Sample" sink_channel="Data" enabled="true" source_channel_id="data_sample" sink_channel_id="data" />
+		<link id="6" source_node_id="4" sink_node_id="5" source_channel="Model" sink_channel="Predictors" enabled="true" source_channel_id="model" sink_channel_id="predictors" />
+		<link id="7" source_node_id="1" sink_node_id="5" source_channel="Remaining Data" sink_channel="Data" enabled="true" source_channel_id="remaining_data" sink_channel_id="data" />
+	</links>
+	<annotations>
+		<text id="0" type="text/plain" rect="(40, 20, 310, 150)" font-family="Helvetica" font-size="14">1. Open Green Evaluation: so far, all are predictions. Press “Measure” to train the three recommended algorithms and measure them.
+
+1. Abra Green Evaluation: de momento, todo son previsiones. Pulse «Medir» para entrenar los tres algoritmos recomendados y medirlos.</text>
+		<text id="1" type="text/plain" rect="(690, 20, 300, 210)" font-family="Helvetica" font-size="14">2. Below, the best one is trained and predicts the rows set apart, which had no part in the choice. Open Predictions to see how it does. (Predictions needs a trained model: Calibrated Learner makes it, without calibrating.)
+
+2. Abajo se entrena el mejor y predice las filas apartadas, que no han intervenido en la elección. Abra Predictions para ver cómo le va. (Predictions necesita un modelo entrenado: lo hace Calibrated Learner, sin calibrar.)</text>
+		<text id="2" type="text/plain" rect="(40, 420, 640, 115)" font-family="Helvetica" font-size="14">Energy and CO₂ are estimates, not a meter reading: choose your computer and your country in Green Evaluation. An accuracy measured on so few rows is only a guide.
+
+La energía y el CO₂ son estimaciones, no la lectura de un contador: elija su ordenador y su país en Green Evaluation. El acierto con unas pocas filas es solo orientativo.</text>
+	</annotations>
+	<thumbnail />
+	<node_properties>
+		<properties node_id="0" format="pickle">gASVUAEAAAAAAAB9lCiMEmNvbnRyb2xBcmVhVmlzaWJsZZSIjAxyZWNlbnRfcGF0aHOUXZSMHm9y
+YW5nZXdpZGdldC51dGlscy5maWxlZGlhbG9nc5SMClJlY2VudFBhdGiUk5QpgZR9lCiMB2Fic3Bh
+dGiUjACUjAZwcmVmaXiUjA9zYW1wbGUtZGF0YXNldHOUjAdyZWxwYXRolIwSYnJvd24tc2VsZWN0
+ZWQudGFilIwFdGl0bGWUaAqMBXNoZWV0lGgKjAtmaWxlX2Zvcm1hdJROdWJhjAtyZWNlbnRfdXJs
+c5RdlIwTc2F2ZWRXaWRnZXRHZW9tZXRyeZROjAtzaGVldF9uYW1lc5R9lIwGc291cmNllEsAjAN1
+cmyUaAqMDWRvbWFpbl9lZGl0b3KUfZSMC19fdmVyc2lvbl9flEsBjBBjb250ZXh0X3NldHRpbmdz
+lF2UdS4=
+</properties>
+		<properties node_id="1" format="literal">{'compatibility_mode': False, 'controlAreaVisible': True, 'number_of_folds': 10, 'replacement': False, 'sampleSizeNumber': 1, 'sampleSizePercentage': 70, 'sampleSizeSqlPercentage': 0.1, 'sampleSizeSqlTime': 1, 'sampling_type': 0, 'savedWidgetGeometry': None, 'selectedFold': 1, 'sql_dl': False, 'stratify': False, 'use_seed': True, '__version__': 2}</properties>
+		<properties node_id="2" format="literal">{'controlAreaVisible': True, 'measure': '', 'savedWidgetGeometry': None, 'send_what': 'trio', 'splitter_state': b'', 'time_weight': 0, '__version__': 1}</properties>
+		<properties node_id="3" format="literal">{'controlAreaVisible': True, 'intensity': 459.0, 'max_rows': 50000, 'minutes': 10.0, 'power_key': '', 'pue': 1.0, 'savedWidgetGeometry': None, 'target_base': '', 'watts': 12.0, 'what': 'trio', 'zone_key': '', '__version__': 1}</properties>
+		<properties node_id="4" format="literal">{'auto_apply': True, 'calibration': 2, 'controlAreaVisible': True, 'learner_name': '', 'savedWidgetGeometry': None, 'threshold': 2, '__version__': 1}</properties>
+		<properties node_id="5" format="literal">{'controlAreaVisible': True, 'savedWidgetGeometry': None, 'selection': [], 'show_scores': True, 'score_table': {'show_score_hints': {'Model_': True, 'Train_': False, 'Test_': False, 'CA': True, 'PrecisionRecallFSupport': True, 'TargetScore': True, 'Precision': True, 'Recall': True, 'F1': True, 'AUC': True, 'LogLoss': False, 'Specificity': False, 'MatthewsCorrCoefficient': True, 'MSE': True, 'RMSE': True, 'MAE': True, 'MAPE': True, 'SMAPE': True, 'R2': True, 'CVRMSE': False, 'ClusteringScore': True, 'Silhouette': True, 'AdjustedMutualInfoScore': True}}, '__version__': 3, 'context_settings': []}</properties>
+	</node_properties>
+	<session_state>
+		<window_groups />
+	</session_state>
+</scheme>

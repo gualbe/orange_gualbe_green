@@ -3,6 +3,20 @@
 Cada versión se publica a la vez en GitHub (release `vX.Y.Z`) y en
 [PyPI](https://pypi.org/project/orange-gualbe-green/).
 
+## 0.2.0 (2026-12-23)
+
+- Nuevo: cuatro workflows de ejemplo en **Help → Example Workflows**, con datos que ya trae Orange y
+  notas en inglés y en español:
+  1. qué tres algoritmos conviene probar, sin entrenar ninguno, con **Algorithm Recommender**;
+  2. si unos datos se parecen a los conocidos, con **Meta-Features**;
+  3. medir acierto, tiempo, energía y CO₂ con **Green Evaluation**, y comprobar el mejor con filas
+     apartadas;
+  4. un modelo de recomendación con datos propios, con **Dataset Catalog**, **Knowledge Base** y
+     **Recommendation Models**.
+
+  Al abrirlos no se entrena, no se descarga y no se guarda nada: eso ocurre al pulsar los botones que
+  indican las notas.
+
 ## 0.1.2 (2026-12-23)
 
 - Corregido: la ayuda y el esquema de los widgets unían **Green Evaluation** y **Algorithm Recommender**

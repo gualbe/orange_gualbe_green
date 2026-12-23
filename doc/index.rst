@@ -25,6 +25,9 @@ orange_gualbe_green
    Español) in its status bar; this help follows it, and also has its own
    buttons at the top of each page.
 
+   To start with a ready-made case, open **Help → Example Workflows** in the
+   menu of Orange: the examples of this add-on start with “Green Computing”.
+
 .. container:: lang-es
 
    Add-on **Green Computing** para Orange Data Mining: recomienda qué algoritmos
@@ -48,6 +51,9 @@ orange_gualbe_green
    con 387 conjuntos públicos. Cada widget tiene un selector de idioma (English /
    Español) en su barra de estado; esta ayuda lo sigue, y además tiene sus propios
    botones arriba de cada página.
+
+   Para empezar con un caso resuelto, abra **Help → Example Workflows** en el menú
+   de Orange: los ejemplos de este add-on empiezan por «Green Computing».
 
 .. toctree::
    :maxdepth: 1

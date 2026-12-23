@@ -155,6 +155,13 @@ luego `generar_manual.py CAPTURAS manual`, con un Python que tenga python-docx, 
 LibreOffice. Las capturas están en `~/Library/Caches/orange_gualbe_green/manual`. Las cifras del
 texto (`ejercicios_texto.py`) van a mano: si cambian un widget o el modelo, se contrastan.
 
+Ejemplos (Help → Example Workflows): `assets/generar_ejemplos.py`, con el Python de Orange.app
+(3.40), los monta con los widgets y escribe `tutorials/*.ows`: nunca se editan a mano.
+`tests/test_ejemplos.py` los abre, contrasta cada nota y pulsa sus botones;
+`tests/comprobar_wheel_ejemplos.py X.whl` los abre desde el paquete. `assets/ejemplos_lienzo.py` y el
+del wheel son comunes a los add-ons. `power_key` y `zone_key` van vacíos: Green Evaluation los
+rellena con el ordenador y el país de cada uno.
+
 Base de fábrica: `assets/construir_base.py todo` (reanudable; `estado` dice por dónde va), y luego
 `paquete`, que la copia con el modelo a `orangecontrib/orange_gualbe_green/factory/` (8 MB, 2,8
 comprimidos). Si cambian el modelo o la validación: `modelo` y `paquete`, sin volver a medir. Si

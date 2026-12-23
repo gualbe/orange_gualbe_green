@@ -26,6 +26,12 @@ pip install orange_gualbe_green
 It needs nothing but Orange. XGBoost and CatBoost are recommended only if they are installed (the
 Orange application includes them).
 
+### Example workflows
+
+In Orange, **Help → Example Workflows**: four workflows ready to open, whose titles start with “Green
+Computing”: getting a recommendation, describing a dataset, measuring energy and CO₂, and training
+your own recommendation model.
+
 ### User manual
 
 A practical guide with nine step-by-step exercises, screenshots and solutions. **The manual is in
@@ -98,6 +104,12 @@ pip install orange_gualbe_green
 No necesita nada más que Orange. XGBoost y CatBoost solo se recomiendan si están instalados (la
 aplicación Orange los trae).
 
+### Workflows de ejemplo
+
+En Orange, **Help → Example Workflows**: cuatro workflows listos para abrir, cuyo título empieza por
+«Green Computing»: pedir una recomendación, describir un conjunto de datos, medir energía y CO₂, y
+entrenar un modelo de recomendación propio.
+
 ### Manual de usuario
 
 Guía práctica con nueve ejercicios paso a paso, capturas y soluciones:
@@ -160,7 +172,8 @@ print(advice.portfolio)
 
 Cada `tests/test_*.py` es un script que se ejecuta con el Python de Orange. La ayuda (F1 / «?») se
 genera con Sphinx dentro del paquete antes de empaquetar; `assets/` guarda los programas que hacen las
-capturas, el esquema, el catálogo y la base de fábrica.
+capturas, el esquema, el catálogo, la base de fábrica y los workflows de ejemplo
+(`assets/generar_ejemplos.py`, con el Python de Orange 3.40).
 
 ```bash
 python -m sphinx -b html doc orangecontrib/orange_gualbe_green/_help/html

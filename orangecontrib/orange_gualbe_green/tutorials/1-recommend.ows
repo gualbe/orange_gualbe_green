@@ -1,0 +1,38 @@
+<?xml version='1.0' encoding='utf-8'?>
+<scheme version="2.0" title="Green Computing 1: three algorithms to try, before training any" description="Algorithm Recommender looks at some data on animals and says which algorithms to try, with their expected loss, time and risk. / Algorithm Recommender mira unos datos de animales y dice qué algoritmos probar, con su pérdida esperada, su tiempo y su riesgo.">
+	<nodes>
+		<node id="0" name="File" qualified_name="Orange.widgets.data.owfile.OWFile" project_name="Orange3" version="" title="File" position="(130, 190)" />
+		<node id="1" name="Algorithm Recommender" qualified_name="orangecontrib.orange_gualbe_green.widgets.owalgorithmrecommender.OWAlgorithmRecommender" project_name="orange_gualbe_green" version="" title="Algorithm Recommender" position="(370, 190)" />
+		<node id="2" name="Data Table" qualified_name="Orange.widgets.data.owtable.OWTable" project_name="Orange3" version="" title="Ranking" position="(610, 190)" />
+	</nodes>
+	<links>
+		<link id="0" source_node_id="0" sink_node_id="1" source_channel="Data" sink_channel="Data" enabled="true" source_channel_id="data" sink_channel_id="data" />
+		<link id="1" source_node_id="1" sink_node_id="2" source_channel="Ranking" sink_channel="Data" enabled="true" source_channel_id="ranking" sink_channel_id="data" />
+	</links>
+	<annotations>
+		<text id="0" type="text/plain" rect="(60, 20, 390, 100)" font-family="Helvetica" font-size="14">Open Algorithm Recommender: the three cards are the algorithms to try. Nothing has been trained, and the model did not know these data.
+
+Abra Algorithm Recommender: las tres tarjetas son los algoritmos que conviene probar. No se ha entrenado nada, y el modelo no conocía estos datos.</text>
+		<text id="1" type="text/plain" rect="(500, 20, 390, 100)" font-family="Helvetica" font-size="14">They are chosen to complement each other, so they need not be the first three of the ranking.
+
+Se eligen para que se complementen: no tienen por qué ser los tres primeros del ranking.</text>
+		<text id="2" type="text/plain" rect="(60, 290, 830, 100)" font-family="Helvetica" font-size="14">Try the three. With the built-in model, in classification they improve on always using the same ones, by a small but clear margin; the first one alone, only probably. In regression, no difference has been proven.
+
+Pruebe los tres. Con el modelo de fábrica, en clasificación mejoran a usar siempre los mismos, por un margen pequeño pero claro; el primero solo, probablemente. En regresión no hay diferencia demostrada.</text>
+	</annotations>
+	<thumbnail />
+	<node_properties>
+		<properties node_id="0" format="pickle">gASVRQEAAAAAAAB9lCiMEmNvbnRyb2xBcmVhVmlzaWJsZZSIjAxyZWNlbnRfcGF0aHOUXZSMHm9y
+YW5nZXdpZGdldC51dGlscy5maWxlZGlhbG9nc5SMClJlY2VudFBhdGiUk5QpgZR9lCiMB2Fic3Bh
+dGiUjACUjAZwcmVmaXiUjA9zYW1wbGUtZGF0YXNldHOUjAdyZWxwYXRolIwHem9vLnRhYpSMBXRp
+dGxllGgKjAVzaGVldJRoCowLZmlsZV9mb3JtYXSUTnViYYwLcmVjZW50X3VybHOUXZSME3NhdmVk
+V2lkZ2V0R2VvbWV0cnmUTowLc2hlZXRfbmFtZXOUfZSMBnNvdXJjZZRLAIwDdXJslGgKjA1kb21h
+aW5fZWRpdG9ylH2UjAtfX3ZlcnNpb25fX5RLAYwQY29udGV4dF9zZXR0aW5nc5RdlHUu
+</properties>
+		<properties node_id="1" format="literal">{'controlAreaVisible': True, 'measure': '', 'savedWidgetGeometry': None, 'send_what': 'trio', 'splitter_state': b'', 'time_weight': 0, '__version__': 1}</properties>
+		<properties node_id="2" format="literal">{'auto_commit': True, 'color_by_class': True, 'controlAreaVisible': True, 'savedWidgetGeometry': None, 'select_rows': True, 'show_attribute_labels': True, 'show_distributions': False, 'stored_selection': {'rows': [], 'columns': []}, 'stored_sort': [], '__version__': 1}</properties>
+	</node_properties>
+	<session_state>
+		<window_groups />
+	</session_state>
+</scheme>

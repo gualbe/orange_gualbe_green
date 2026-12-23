@@ -9,6 +9,7 @@ authors:
 version: "0.1.0"
 date-released: "2026-12-23"
 license: GPL-3.0-or-later
+doi: "10.5281/zenodo.25567384"
 repository-code: "https://github.com/gualbe/orange_gualbe_green"
 url: "https://pypi.org/project/orange-gualbe-green/"
 keywords:

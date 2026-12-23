@@ -21,7 +21,8 @@ entra en el sdist y no se copia su código ni sus datos. La memoria lleva datos 
   (`Algorithm.requires`), y `psutil` también: sin él no hay límite de memoria. No se añaden
   dependencias sin permiso del usuario.
 - Repo público https://github.com/gualbe/orange_gualbe_green (rama `main`, fuente de
-  verdad) · PyPI https://pypi.org/project/orange-gualbe-green/ (aún no creados: fase 4).
+  verdad) · PyPI https://pypi.org/project/orange-gualbe-green/
+  · DOI general 10.5281/zenodo.25567384 (Zenodo archiva cada release).
 - **Bilingüe EN/ES** con el patrón de pred y transfer: nombres de widgets, categoría y señales
   fijos en inglés; el resto, con `i18n.tr()`.
 - Autor: Gualberto Asencio Cortés, con crédito al TFG de Antonio García Olivero en `NOTICE`,
@@ -42,7 +43,8 @@ Petición 2026-12-15-green-alta (ficha en `../orange-hub/peticiones/`):
   «Habrá un listado gestionable de modelos de recomendación y versionado.»
 - Widgets: Dataset Catalog, Knowledge Base, Recommendation Models, Meta-Features, Algorithm
   Recommender y Green Evaluation.
-- Publicar (repo, PyPI, release, instalar en las apps) exige su permiso expreso.
+- Publicar (repo, PyPI, release, instalar en las apps) exige su permiso expreso. Lo dio para la
+  0.1.0 (23-12-2026).
 
 ## Fases
 
@@ -50,9 +52,9 @@ Petición 2026-12-15-green-alta (ficha en `../orange-hub/peticiones/`):
 2. Con el catálogo aprobado (15-12-2026): descarga, experimentos y modelo de fábrica (hecha el
    22-12-2026, desde cero y con el protocolo 2: los tiempos de la primera pasada estaban
    contaminados). Nada de `fabrica-contaminada-2026-12-15.greenkb` se usa.
-3. Los seis widgets, ayuda y README en los dos idiomas (hecha el 23-12-2026; falta que el usuario
-   los vea en el lienzo).
-4. Publicación de la 0.1.0.
+3. Los seis widgets, ayuda y README en los dos idiomas (hecha el 23-12-2026 y probada por el
+   usuario en el lienzo).
+4. Publicación de la 0.1.0 (hecha el 23-12-2026).
 
 ## Arquitectura
 
@@ -190,5 +192,4 @@ repo no necesitan versión nueva.
 
 ## Pendientes conocidos
 
-- Comprobación visual del usuario en el lienzo de Orange.
-- Fase 4 (repo, PyPI, 0.1.0 e instalación), cuando el usuario lo pida.
+- Ninguno.

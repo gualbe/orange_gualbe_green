@@ -2,6 +2,9 @@
 
 **[English](#english)** · **[Español](#español)**
 
+[![PyPI](https://img.shields.io/pypi/v/orange-gualbe-green)](https://pypi.org/project/orange-gualbe-green/)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25567384.svg)](https://doi.org/10.5281/zenodo.25567384)
+
 ![Workflow](https://raw.githubusercontent.com/gualbe/orange_gualbe_green/main/doc/images/workflow.svg)
 
 ## English
@@ -59,6 +62,14 @@ difference. Energy and CO₂ are estimates (formula of
 
 The network is only used by Dataset Catalog and by Knowledge Base when it measures datasets chosen
 there that have not been downloaded yet. Your data, bases and models stay on your computer.
+
+### Citing
+
+Cite the add-on with its DOI, [10.5281/zenodo.25567384](https://doi.org/10.5281/zenodo.25567384), which always leads to the latest
+version:
+
+> Asencio Cortés, G. (2026). *orange_gualbe_green* [Software]. Zenodo.
+> https://doi.org/10.5281/zenodo.25567384
 
 ## Español
 
@@ -179,12 +190,14 @@ debe publicarla con otro nombre de paquete y de proyecto (que no contenga esos
 nombres), indicar que es una versión modificada de `orange_gualbe_green` y no
 presentarla como oficial ni como obra del autor.
 
-**Cómo citar.** Si usa el add-on en un trabajo académico, cítelo con los
-metadatos de [`CITATION.cff`](https://github.com/gualbe/orange_gualbe_green/blob/main/CITATION.cff)
+**Cómo citar.** Cite el add-on con su DOI general de Zenodo,
+[10.5281/zenodo.25567384](https://doi.org/10.5281/zenodo.25567384), que remite siempre a la
+última versión (cada una tiene además el suyo). También puede tomar los metadatos de
+[`CITATION.cff`](https://github.com/gualbe/orange_gualbe_green/blob/main/CITATION.cff)
 (GitHub ofrece «Cite this repository» con el formato APA o BibTeX), por ejemplo:
 
 > Asencio Cortés, G. (2026). *orange_gualbe_green* (versión X.Y.Z)
-> [Software]. https://github.com/gualbe/orange_gualbe_green
+> [Software]. Zenodo. https://doi.org/10.5281/zenodo.25567384
 
 **Componentes de terceros.** El add-on depende de Orange Data Mining (GPL-3.0 o
 posterior, Bioinformatics Laboratory, Universidad de Liubliana), que se instala

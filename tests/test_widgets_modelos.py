@@ -32,7 +32,7 @@ datos = tabla(300)
 rec.set_data(datos)
 rec.handleNewSignals()
 espera(rec)
-r = rec.result
+r = rec.outcome
 check([x.name for x in (sale["first"], sale["second"], sale["third"])] ==
       [rec.advice.learner(k).name for k in r.portfolio], "envía los tres del trío")
 check(len(sale["ranking"]) == len(r.candidates) == 12 and sale["advice"] is rec.advice,
@@ -47,7 +47,7 @@ check(orden() != antes and rec.time_weight == 100 and rec.task is None,
 rec.slider.setValue(0)
 check(orden() == antes, "y vuelve")
 rec._metric_chosen(rec.metric_combo.findData(rec.advice.metrics[1]))
-check(rec.result.metric == rec.advice.metrics[1] and rec.metric_combo.currentIndex() == 1,
+check(rec.outcome.metric == rec.advice.metrics[1] and rec.metric_combo.currentIndex() == 1,
       "otra medida")
 rec._metric_chosen(0)
 rec.send_what = "chosen"
@@ -158,7 +158,7 @@ for t in (datos, tabla(200, "r")):
 s.activate("nada", 1)
 bus.models.emit()
 espera(m)
-check(m.result["model"] is None and "no datasets" in m.model_note.text(),
+check(m.outcome["model"] is None and "no datasets" in m.model_note.text(),
       "el modelo en uso no sabe de esta tarea y se dice")
 m.landmarks = True
 m.restart()

@@ -77,7 +77,7 @@ class OWAlgorithmRecommender(GreenWidget):
         super().__init__()
         sanitize_settings(self, {"time_weight": number(0, 100, int), "measure": text,
                                  "send_what": one_of((TRIO, CHOSEN))})
-        self.data = self.model = self.advice = self.result = None
+        self.data = self.model = self.advice = self.outcome = None
 
         box = self.tbox(self.controlArea, "Goal")
         self.tlabel(box, "Measure of accuracy:")
@@ -193,13 +193,13 @@ class OWAlgorithmRecommender(GreenWidget):
     def restart(self):
         self.halt()
         self.clear_notes()
-        self.advice = self.result = None
+        self.advice = self.outcome = None
         if self.data is not None:
             self.launch(_compute, self.data, self.model)
         else:
             self.publish()
 
-    def finished(self, advice):
+    def completed(self, advice):
         self.advice = advice
         self._rank()
 
@@ -224,7 +224,7 @@ class OWAlgorithmRecommender(GreenWidget):
         """Ordena de nuevo con la métrica y el peso elegidos: no hay que volver a mirar los datos."""
         if self.advice is not None:
             metric = self.measure if self.measure in self.advice.metrics else None
-            self.result = self.advice.recommend(metric, self.time_weight / 100)
+            self.outcome = self.advice.recommend(metric, self.time_weight / 100)
         self.publish()
 
     def publish(self):
@@ -234,10 +234,10 @@ class OWAlgorithmRecommender(GreenWidget):
         self.send_learners()
 
     def _keys_to_send(self):
-        if self.result is None:
+        if self.outcome is None:
             return []
         if self.send_what == TRIO:
-            return list(self.result.portfolio)
+            return list(self.outcome.portfolio)
         return [r["c"].algorithm for r in self.table.selected()][:3]
 
     def send_learners(self):
@@ -249,7 +249,7 @@ class OWAlgorithmRecommender(GreenWidget):
         self._show_sent()
 
     def _ranking_table(self):
-        if self.result is None or not self.result.candidates:
+        if self.outcome is None or not self.outcome.candidates:
             return None
         names = ("rank", "expected loss", "loss, low", "loss, high", "risk of failure",
                  "seconds", "evidence")
@@ -257,10 +257,10 @@ class OWAlgorithmRecommender(GreenWidget):
                         + [DiscreteVariable("recommended", values=("no", "yes"))],
                         metas=[StringVariable("algorithm")])
         rows = [[i, c.cost, c.loss_low, c.loss_high, c.failure_risk, c.seconds, c.support,
-                 c.algorithm in self.result.portfolio]
-                for i, c in enumerate(self.result.candidates, 1)]
+                 c.algorithm in self.outcome.portfolio]
+                for i, c in enumerate(self.outcome.candidates, 1)]
         out = Table.from_numpy(domain, np.array(rows, dtype=float), metas=np.array(
-            [[get(self.advice.task, c.algorithm).name] for c in self.result.candidates],
+            [[get(self.advice.task, c.algorithm).name] for c in self.outcome.candidates],
             dtype=object))
         out.name = "%s: ranking" % self.data.name
         return out
@@ -286,7 +286,7 @@ class OWAlgorithmRecommender(GreenWidget):
         self.clear_msg(self.Warning.note)
         self.plot.clear()
         self.plot.set_heading("")
-        r = self.result
+        r = self.outcome
         self.strip.setVisible(r is not None and bool(r.portfolio))
         if r is None:
             self.head.setText(tr("Connect some data with a target to get a recommendation."))
@@ -347,8 +347,8 @@ class OWAlgorithmRecommender(GreenWidget):
                 max(self.metric_combo.findData(self.measure), 0))
 
     def _scale(self):
-        highs = [c.loss_high for c in self.result.candidates]
-        return max(np.quantile(highs, .8), max(c.cost for c in self.result.candidates[:5]), 1e-3)
+        highs = [c.loss_high for c in self.outcome.candidates]
+        return max(np.quantile(highs, .8), max(c.cost for c in self.outcome.candidates[:5]), 1e-3)
 
     def _loss_bar(self, row):
         c, top = row["c"], self._scale()
@@ -358,7 +358,7 @@ class OWAlgorithmRecommender(GreenWidget):
     def _loss_tip(self, row):
         c = row["c"]
         return tr("Expected loss of {}: {}. In 8 out of 10 similar datasets, between {} and {}."
-                  ).format(metric_name(self.result.metric), num(c.cost, 3), num(c.loss_low, 3),
+                  ).format(metric_name(self.outcome.metric), num(c.cost, 3), num(c.loss_low, 3),
                            num(c.loss_high, 3))
 
     def _draw(self, r):
@@ -394,16 +394,16 @@ class OWAlgorithmRecommender(GreenWidget):
             tr("Training: {} · Risk: {}").format(seconds(c.seconds), percent(c.failure_risk)))
 
     def send_report(self):
-        if self.result is None:
+        if self.outcome is None:
             return
         task = self.advice.task
         self.report_items((
             (tr("Dataset"), self.data.name), (tr("Task"), tr(TASK_LABELS[task])),
             (tr("Model"), self.advice.model.label),
-            (tr("Measure of accuracy:").rstrip(":"), metric_name(self.result.metric)),
+            (tr("Measure of accuracy:").rstrip(":"), metric_name(self.outcome.metric)),
             (tr("Weight of time"), percent(self.time_weight / 100)),
             (tr("The three recommended"), ", ".join(
-                algorithm_name(task, k) for k in self.result.portfolio))))
+                algorithm_name(task, k) for k in self.outcome.portfolio))))
         self.report_raw(self.model_note.text())
         self.report_table(tr("Ranking"), self.table)
         self.report_plot(tr("Accuracy and time"), self.plot)

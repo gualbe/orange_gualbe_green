@@ -83,7 +83,7 @@ class OWMetaFeatures(GreenWidget):
     def __init__(self):
         super().__init__()
         sanitize_settings(self, {"landmarks": boolean})
-        self.data = self.model = self.result = None
+        self.data = self.model = self.outcome = None
 
         box = self.tbox(self.controlArea, "Dataset")
         self.data_note = Note()
@@ -149,14 +149,14 @@ class OWMetaFeatures(GreenWidget):
     def restart(self):
         self.halt()
         self.clear_notes()
-        self.result = None
+        self.outcome = None
         if self.data is not None:
             self.launch(_compute, self.data, self.model, self.landmarks)
         else:
             self.publish()
 
-    def finished(self, result):
-        self.result = result
+    def completed(self, result):
+        self.outcome = result
         self.publish()
 
     def failed(self):
@@ -164,10 +164,10 @@ class OWMetaFeatures(GreenWidget):
 
     def publish(self):
         self.show_all()
-        if self.result is None:
+        if self.outcome is None:
             self.Outputs.meta.send(None)
             return
-        meta = self.result["meta"]
+        meta = self.outcome["meta"]
         domain = Domain([ContinuousVariable(k) for k in meta.values], metas=[
             StringVariable("dataset"), StringVariable("task")])
         out = Table.from_numpy(domain, np.array([list(meta.values.values())]), metas=np.array(
@@ -188,7 +188,7 @@ class OWMetaFeatures(GreenWidget):
             short(row["value"]), short(q[0]), short(q[-1]), short(q[3]))
 
     def show_all(self):
-        r = self.result
+        r = self.outcome
         self.map.clear()
         self.map.set_heading("")
         self.clear_msg(self.Warning.note)
@@ -221,7 +221,7 @@ class OWMetaFeatures(GreenWidget):
         self._draw_map()
 
     def _draw_map(self):
-        r, tm = self.result, self.result["tm"]
+        r, tm = self.outcome, self.outcome["tm"]
         points, here = r["points"], r["here"]
         color = TASK_COLORS[tm.data.task]
         self.map.addItem(dots(points[:, 0], points[:, 1], color, 8, 90, data=tm.data.names,
@@ -235,7 +235,7 @@ class OWMetaFeatures(GreenWidget):
         self.map.autoRange()
 
     def send_report(self):
-        if self.result is None:
+        if self.outcome is None:
             return
         self.report_raw(self.data_note.text())
         self.report_table(tr("Meta-Features"), self.table)

@@ -127,8 +127,10 @@ Lo común a los widgets:
   números, tablas, gráficos y lo que se dice de un modelo), `_shared.py` (almacén, modelo en uso y
   los avisos `bus.models` y `bus.knowledge` entre widgets abiertos).
 - `_concurrent.py` y `_i18n_qt.py` son los de pred y transfer.
-- Ningún ajuste (`Setting`) puede llamarse como un método de QWidget (`metric` lo es): hay prueba.
-- `finished()` no lanza otra tarea ni avisa a los demás directamente: con `self._later(...)`.
+- Ningún ajuste, atributo ni método propio puede llamarse como algo de QDialog (`metric`, `create` y
+  `finished` lo son): con `create` tapado, el lienzo no podía abrir el widget. `test_workflow.py` lo
+  vigila y, además, monta un workflow de verdad: crear el widget a mano no basta para probarlo.
+- `completed()` no lanza otra tarea ni avisa a los demás directamente: con `self._later(...)`.
 - Los recuadros se crean con `self.tbox`, que quita el margen nativo de macOS: sin eso se cortan
   las notas de varias líneas.
 - Green Evaluation no admite Learner externos: no habría predicción con que comparar.

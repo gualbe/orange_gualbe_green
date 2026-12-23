@@ -395,9 +395,9 @@ class OWKnowledgeBase(GreenWidget):
     def _ask_new(self):
         name = self._ask_name("New…")
         if name:
-            self.create(name)
+            self.create_base(name)
 
-    def create(self, name):
+    def create_base(self, name):
         def call():
             key, base = store().create_knowledge(name)
             base.close()
@@ -596,7 +596,7 @@ class OWKnowledgeBase(GreenWidget):
                 return
             self.show_all()
 
-    def finished(self, result):
+    def completed(self, result):
         done, new = result
         self.refresher.stop()
         self.progress_note.setText(tr("Finished in {}. New results: {}.").format(

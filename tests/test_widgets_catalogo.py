@@ -139,7 +139,7 @@ check(out["base"].key == "factory" and not w.run_button.isEnabled()
       and not w.remove_button.isEnabled(), "que no se toca")
 filas = {(r["task"], r["algorithm"]): r for r in w.algorithms.rows_model.rows}
 check(filas["classification", "catboost"]["failed"] and len(filas) == 23, "fallos con su causa")
-w.create("Mía")
+w.create_base("Mía")
 check(w.base_key == "mia" and out["base"].name == "Mía" and out["datasets"] is None, "crear")
 w.set_chosen(api.DatasetSelection(seleccion.source, seleccion.source.entries()))
 w.insert_data(0, tabla(60, semilla=9))

@@ -14,7 +14,7 @@ from ._i18n_qt import I18nMixin
 
 
 class GreenWidget(OWWidget, ReleasingConcurrentMixin, I18nMixin, openclass=True):
-    """Las subclases definen ``finished(resultado)`` y, si hace falta, ``failed()``."""
+    """Las subclases definen ``completed(resultado)`` y, si hace falta, ``failed()``."""
 
     class Error(OWWidget.Error):
         failure = Msg("{}")
@@ -134,7 +134,7 @@ class GreenWidget(OWWidget, ReleasingConcurrentMixin, I18nMixin, openclass=True)
 
     def on_done(self, result):
         self._over()
-        self.finished(result)
+        self.completed(result)
 
     def on_exception(self, ex):
         self._over()
@@ -145,7 +145,7 @@ class GreenWidget(OWWidget, ReleasingConcurrentMixin, I18nMixin, openclass=True)
     def on_partial_result(self, result):
         pass
 
-    def finished(self, result):
+    def completed(self, result):
         raise NotImplementedError
 
     def failed(self):

@@ -296,7 +296,7 @@ class OWGreenEvaluation(GreenWidget):
         elif event.kind == "dataset_error":
             self.show_localized(self.Error.failure, event.message)
 
-    def finished(self, result):
+    def completed(self, result):
         kind, value = result
         if kind == "advice":
             self._use_advice(value)

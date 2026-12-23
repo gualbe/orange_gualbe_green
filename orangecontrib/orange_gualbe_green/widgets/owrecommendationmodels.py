@@ -265,7 +265,7 @@ class OWRecommendationModels(GreenWidget):
     def _can_save(self):
         return self.target_combo.currentData() is not None or bool(self.name_edit.text().strip())
 
-    def finished(self, recommender):
+    def completed(self, recommender):
         model, name, notes = self._saving
         try:
             ref = store().save_model(recommender, name=name or None, model=model, notes=notes)

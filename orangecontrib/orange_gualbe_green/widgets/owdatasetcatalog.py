@@ -397,7 +397,7 @@ class OWDatasetCatalog(GreenWidget):
         self.get_button.setEnabled(not working and any(
             k not in self.downloaded for k in self.chosen))
 
-    def finished(self, result):
+    def completed(self, result):
         kind = result[0]
         if kind == "list":
             _, entries, self.downloaded = result

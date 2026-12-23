@@ -169,7 +169,7 @@ class OWAlgorithmRecommender(GreenWidget):
         self.show_all()
 
     def sizeHint(self):
-        return QSize(1210, 800)
+        return QSize(1290, 800)
 
     def _remember(self, *_):
         self.splitter_state = bytes(self.splitter.saveState())

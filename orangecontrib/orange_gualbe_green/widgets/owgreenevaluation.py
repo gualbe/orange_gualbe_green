@@ -172,7 +172,7 @@ class OWGreenEvaluation(GreenWidget):
         self.busy(False)
 
     def sizeHint(self):
-        return QSize(1300, 800)
+        return QSize(1420, 800)
 
     def _field(self, form, key, control):
         label = QLabel()

@@ -48,14 +48,16 @@ def _list(source, online, refresh, state):
 
 def _fetch(source, entries, max_mb, first, state):
     """Descarga las que falten y lee la primera. Un fallo no impide seguir con las demás."""
-    stop, problems, got, table = state.is_interruption_requested, [], [], None
+    stop, problems, got, table = state.is_interruption_requested, [], {}, None
     for i, e in enumerate(entries):
         state.set_status(tr("Downloading {} ({} of {})").format(e.name, i + 1, len(entries)))
         low, high = 100 * i / len(entries), 100 * (i + 1) / len(entries)
         state.set_progress_value(low)
         try:
-            source.download(e, max_mb, progress_of(state, low, high), stop)
-            got.append(e.key)
+            full = source.download(e, max_mb, progress_of(state, low, high), stop)
+            # al descargar se conocen la licencia y la descripción
+            got[e.key] = replace(e, licence=full.licence or e.licence, page=full.page or e.page,
+                                 extra={**e.extra, **full.extra})
         except LocalizedError as error:
             problems.append((e.name, error))
     if first is not None and first.key in got:
@@ -408,6 +410,7 @@ class OWDatasetCatalog(GreenWidget):
         elif kind == "fetch":
             _, got, table, first, problems = result
             self.downloaded |= set(got)
+            self.entries = [got.get(e.key, e) for e in self.entries]
             self._send_table(table, first)
             if problems:
                 self.say(self.Warning.note, "Not downloaded: {}", "; ".join(

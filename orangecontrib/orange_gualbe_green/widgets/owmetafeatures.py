@@ -116,7 +116,7 @@ class OWMetaFeatures(GreenWidget):
         self.splitter.addWidget(self.map.framed())
         self.splitter.setStretchFactor(0, 3)
         self.splitter.setStretchFactor(1, 2)
-        self.splitter.setSizes([780, 340])
+        self.splitter.setSizes([860, 260])
         self.mainArea.layout().addWidget(self.splitter)
         if self.splitter_state:
             self.splitter.restoreState(self.splitter_state)
@@ -126,7 +126,7 @@ class OWMetaFeatures(GreenWidget):
         self.show_all()
 
     def sizeHint(self):
-        return QSize(1360, 700)
+        return QSize(1420, 700)
 
     def _remember(self, *_):
         self.splitter_state = bytes(self.splitter.saveState())

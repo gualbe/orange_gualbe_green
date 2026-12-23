@@ -2,8 +2,8 @@
 # Copyright (C) 2026 Gualberto Asencio Cortés
 # Part of orange_gualbe_green. See the LICENSE and NOTICE files for details.
 """Clase base de los widgets: idioma, tareas en segundo plano y mensajes comunes."""
-from AnyQt.QtCore import QLocale, QTimer
-from AnyQt.QtWidgets import QButtonGroup, QComboBox, QRadioButton
+from AnyQt.QtCore import QLocale, Qt, QTimer
+from AnyQt.QtWidgets import QButtonGroup, QComboBox, QRadioButton, QSpacerItem
 
 from Orange.widgets.widget import Msg, OWWidget
 
@@ -28,6 +28,9 @@ class GreenWidget(OWWidget, ReleasingConcurrentMixin, I18nMixin, openclass=True)
     def __init__(self):
         OWWidget.__init__(self)
         ReleasingConcurrentMixin.__init__(self)
+        # Orange da al panel el ancho que pide su contenido al abrirse, cuando los textos aún
+        # están vacíos: con esto pide siempre lo suficiente
+        self.controlArea.layout().addItem(QSpacerItem(270, 0))
         self._pending = None
         self._soon = QTimer(self, singleShot=True)      # muere con el widget
         self._soon.timeout.connect(self._call_pending)
@@ -49,6 +52,12 @@ class GreenWidget(OWWidget, ReleasingConcurrentMixin, I18nMixin, openclass=True)
             self.clear_msg(m)
 
     # - controles -
+    def tbox(self, parent, key, **kwargs):
+        box = super().tbox(parent, key, **kwargs)
+        # en macOS el recuadro nativo resta unos píxeles que los textos de varias líneas necesitan
+        box.setAttribute(Qt.WidgetAttribute.WA_LayoutUsesWidgetRect)
+        return box
+
     def tradios(self, parent, attr, options, callback=None):
         """Botones de opción ligados a un ajuste. ``options``: pares (valor, texto en inglés)."""
         group, buttons = QButtonGroup(self), {}

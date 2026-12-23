@@ -1,0 +1,7 @@
+.lang-switch { float: right; margin: 0 0 1em 1em; font-size: 90%; }
+.lang-switch button { margin-left: 4px; padding: 2px 8px; cursor: pointer; }
+.lang-switch button.active { font-weight: bold; text-decoration: underline; }
+.lang-hidden { display: none !important; }
+.body img { max-width: 100%; height: auto; }
+.figure, figure { margin: 1em 0 1.5em 0; }
+table.docutils td, table.docutils th { padding: 3px 8px; vertical-align: top; }

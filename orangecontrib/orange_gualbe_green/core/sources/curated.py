@@ -10,6 +10,7 @@ import os
 from dataclasses import replace
 
 from .base import Entry, Source
+from .http import DEFAULT_MAX_MB
 
 FACTORY_BASE = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
     os.path.abspath(__file__)))), "factory", "knowledge.greenkb")
@@ -52,16 +53,15 @@ class Curated(Source):
     def is_downloaded(self, entry):
         return self.sources[entry.source].is_downloaded(entry)
 
-    def download(self, entry, *args, should_stop=None, **kwargs):
-        if self.is_downloaded(entry):          # sin red si ya está
-            return self.sources[entry.source].download(entry, *args, should_stop=should_stop,
-                                                       **kwargs)
-        source, entry = self._origin(entry, should_stop)
-        return source.download(entry, *args, should_stop=should_stop, **kwargs)
+    def download(self, entry, max_mb=DEFAULT_MAX_MB, progress=None, should_stop=None):
+        source = self.sources[entry.source]
+        if not self.is_downloaded(entry):          # si ya está, no hace falta la red
+            source, entry = self._origin(entry, should_stop)
+        return source.download(entry, max_mb, progress, should_stop)
 
-    def load(self, entry, *args, should_stop=None, **kwargs):
-        found = self.download(entry, *args, should_stop=should_stop, **kwargs)
-        return self.sources[entry.source].load(found, *args, should_stop=should_stop, **kwargs)
+    def load(self, entry, max_mb=DEFAULT_MAX_MB, progress=None, should_stop=None):
+        found = self.download(entry, max_mb, progress, should_stop)
+        return self.sources[entry.source].load(found, max_mb, progress, should_stop)
 
     def forget(self, entry):
         self.sources[entry.source].forget(entry)

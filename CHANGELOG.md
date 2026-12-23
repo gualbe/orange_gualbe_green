@@ -5,10 +5,21 @@ Cada versión se publica a la vez en GitHub (release `vX.Y.Z`) y en
 
 ## 0.1.0 (sin publicar)
 
-Primera versión. Motor sin interfaz (`orange_gualbe_green.api`):
+Primera versión. Seis widgets, con interfaz y ayuda en inglés y español:
+
+- **Algorithm Recommender**: tres algoritmos que se complementan, con su pérdida esperada, su
+  intervalo, su tiempo y su riesgo de fallo, sin entrenar ninguno.
+- **Green Evaluation**: acierto, tiempo y memoria medidos; energía y CO₂ estimados; ahorro frente a
+  probarlos todos.
+- **Meta-Features**: descripción de un conjunto y su sitio entre los conocidos.
+- **Dataset Catalog**: búsqueda y descarga de OpenML, PMLB, UCI o una carpeta.
+- **Knowledge Base**: bases de conocimiento propias; medición que se puede parar y reanudar.
+- **Recommendation Models**: entrenamiento, prueba y versiones de los modelos.
+
+Motor (`orange_gualbe_green.api`), que también se puede usar sin interfaz:
 
 - Meta-características propias, invariantes a la escala y con coste acotado.
-- 13 algoritmos de clasificación y 12 de regresión, como Learner de Orange.
+- 12 algoritmos de clasificación y 11 de regresión, como Learner de Orange.
 - Experimentos en subprocesos aislados y reanudables, con límites de tiempo y memoria. Los
   tiempos se miden aparte, vigilando la carga de otros programas.
 - Bases de conocimiento (SQLite) y modelos de recomendación con versiones, sin pickle.

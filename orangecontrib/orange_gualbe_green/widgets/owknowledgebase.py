@@ -183,6 +183,7 @@ class OWKnowledgeBase(GreenWidget):
                     "Larger datasets are sampled. Results with another value of this limit are "
                     "kept apart: they cannot be compared.")
         spin = QSpinBox()
+        spin.setMinimumWidth(120)               # para que quepa «Automático (11)»
         spin.setRange(0, 256)
         spin.setValue(self.workers)
         self.bind_fn(lambda spin=spin: spin.setSpecialValueText(
@@ -213,7 +214,7 @@ class OWKnowledgeBase(GreenWidget):
         self.read()
 
     def sizeHint(self):
-        return QSize(1240, 740)
+        return QSize(1340, 740)
 
     def _field(self, form, key, control, tip):
         label = QLabel()

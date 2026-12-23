@@ -1,0 +1,1 @@
+window.ORANGE_GUALBE_GREEN_LANG = "en";

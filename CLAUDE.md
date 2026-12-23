@@ -50,7 +50,8 @@ Petición 2026-12-15-green-alta (ficha en `../orange-hub/peticiones/`):
 2. Con el catálogo aprobado (15-12-2026): descarga, experimentos y modelo de fábrica (hecha el
    22-12-2026, desde cero y con el protocolo 2: los tiempos de la primera pasada estaban
    contaminados). Nada de `fabrica-contaminada-2026-12-15.greenkb` se usa.
-3. Los seis widgets, ayuda y README en los dos idiomas.
+3. Los seis widgets, ayuda y README en los dos idiomas (hecha el 23-12-2026; falta que el usuario
+   los vea en el lienzo).
 4. Publicación de la 0.1.0.
 
 ## Arquitectura
@@ -68,7 +69,9 @@ Petición 2026-12-15-green-alta (ficha en `../orange-hub/peticiones/`):
 | `recommender.py`, `validation.py` | Bosque → pesos → pérdida, riesgo, tiempo e intervalo; validación por familias. |
 | `store.py` | Carpeta del add-on, modelos con versiones, `train`. |
 | `similarity.py` | Huella, parecido y familias. |
-| `sources/` | OpenML, PMLB, UCI, carpeta y tablas. `http.py` solo visita los servidores de `HOSTS`. |
+| `evaluation.py` | `evaluate`: mide unos algoritmos con una tabla, como en las bases (Green Evaluation). |
+| `flow.py` | Lo que viaja entre widgets: `DatasetSelection`, `KnowledgeRef`, `ModelInUse`, `Advice`. |
+| `sources/` | Recomendados (`curated.py`), OpenML, PMLB, UCI, carpeta y tablas. `http.py` solo visita los servidores de `HOSTS`. |
 
 Detalles que importan:
 
@@ -111,7 +114,28 @@ Detalles que importan:
 
 | Widget | Fichero / clase | Qué hace |
 |---|---|---|
-| Ejemplo | `owejemplo.py` / `OWEjemplo` | Widget de la plantilla: se quita en la fase 3. |
+| Dataset Catalog | `owdatasetcatalog.py` / `OWDatasetCatalog` | Buscar, filtrar y descargar conjuntos. |
+| Knowledge Base | `owknowledgebase.py` / `OWKnowledgeBase` | Gestionar las bases y medir los conjuntos conectados. |
+| Recommendation Models | `owrecommendationmodels.py` / `OWRecommendationModels` | Entrenar, probar y versionar modelos. |
+| Meta-Features | `owmetafeatures.py` / `OWMetaFeatures` | Describir un conjunto y situarlo entre los conocidos. |
+| Algorithm Recommender | `owalgorithmrecommender.py` / `OWAlgorithmRecommender` | El trío, la tabla y el gráfico; sus tres Learner. |
+| Green Evaluation | `owgreenevaluation.py` / `OWGreenEvaluation` | Entrenar, medir y estimar energía y CO₂. |
+
+Lo común a los widgets:
+
+- `_base.py` (`GreenWidget`: tareas, mensajes y controles traducidos), `_common.py` (formatos de
+  números, tablas, gráficos y lo que se dice de un modelo), `_shared.py` (almacén, modelo en uso y
+  los avisos `bus.models` y `bus.knowledge` entre widgets abiertos).
+- `_concurrent.py` y `_i18n_qt.py` son los de pred y transfer.
+- Ningún ajuste (`Setting`) puede llamarse como un método de QWidget (`metric` lo es): hay prueba.
+- `finished()` no lanza otra tarea ni avisa a los demás directamente: con `self._later(...)`.
+- Los recuadros se crean con `self.tbox`, que quita el margen nativo de macOS: sin eso se cortan
+  las notas de varias líneas.
+- Green Evaluation no admite Learner externos: no habría predicción con que comparar.
+
+Ayuda: páginas `.rst` con contenedores `lang-en` y `lang-es`; capturas con
+`assets/capturas_ayuda.py <en|es>` (con el Python de Orange) y esquema con `assets/esquema_flujo.py`.
+Si cambia el aspecto de un widget, se repiten las capturas.
 
 Base de fábrica: `assets/construir_base.py todo` (reanudable; `estado` dice por dónde va), y luego
 `paquete`, que la copia con el modelo a `orangecontrib/orange_gualbe_green/factory/` (8 MB, 2,8
@@ -133,7 +157,8 @@ Catálogo: `assets/seleccion_catalogo.txt` (la selección, a mano) → `assets/g
 Cada `tests/test_*.py` es un script ejecutable con el Python de Orange que sale con
 código distinto de 0 si algo falla. `probar.sh` los pasa solo en Orange.app: pásalos también con
 el Python de Orange-Gualbe.app. `test_fuentes.py` bloquea la red; `test_metafeatures.py` y
-`test_carga.py` miden tiempos y carga: pásalos sin nada más en marcha.
+`test_carga.py` miden tiempos y carga: pásalos sin nada más en marcha. `tests/_util.py` cambia la
+carpeta del almacén por una temporal: ninguna prueba toca las bases ni los modelos del usuario.
 
 ## Ficheros comunes con los otros add-ons
 
@@ -159,4 +184,5 @@ repo no necesitan versión nueva.
 
 ## Pendientes conocidos
 
-- Sustituir el widget de ejemplo por los widgets reales (fase 3).
+- Comprobación visual del usuario en el lienzo de Orange.
+- Fase 4 (repo, PyPI, 0.1.0 e instalación), cuando el usuario lo pida.

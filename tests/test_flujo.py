@@ -64,6 +64,15 @@ check(not any(cur.is_downloaded(e) for e in fichas), "ninguno descargado")
 check(all(f.cached_entries() is None for f in fuentes.values()),
       "sin listado guardado, None, y no se pide")
 
+ficha = next(e for e in fichas if e.source == "openml")
+pedido = []
+fuentes["openml"].download = lambda *a: pedido.append(a) or a[0]
+fuentes["openml"].load = lambda *a: "tabla"
+avisa, para = (lambda *_: None), (lambda: False)
+check(cur.download(ficha, 5, avisa, para) == ficha and cur.load(ficha, 5, avisa, para) == "tabla"
+      and pedido[0] == (ficha, 5, avisa, para) and cur.load(ficha, should_stop=para) == "tabla",
+      "la descarga la hace su fuente, con los mismos argumentos")
+
 # - evaluación -
 config = api.Config(idle_wait=1, folds=3, repeats=1)
 pequeno = tabla(150)

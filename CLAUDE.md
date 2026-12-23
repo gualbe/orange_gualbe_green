@@ -1,6 +1,6 @@
 # orange_gualbe_green — Green Computing
 
-Recomendación de algoritmos de aprendizaje automático con meta-aprendizaje y medida de su tiempo, energía y CO₂, para Orange Data Mining Responde siempre en español de España. Esta carpeta es la de la
+Recomendación de algoritmos de aprendizaje automático con meta-aprendizaje y medida de su tiempo, energía y CO₂, para Orange Data Mining. Responde siempre en español de España. Esta carpeta es la de la
 sesión de trabajo `green-mant`; la coordinadora del grupo vive en
 `../orange-hub` y te manda las peticiones.
 
@@ -43,8 +43,8 @@ Petición 2026-12-15-green-alta (ficha en `../orange-hub/peticiones/`):
   «Habrá un listado gestionable de modelos de recomendación y versionado.»
 - Widgets: Dataset Catalog, Knowledge Base, Recommendation Models, Meta-Features, Algorithm
   Recommender y Green Evaluation.
-- Publicar (repo, PyPI, release, instalar en las apps) exige su permiso expreso. Lo dio para la
-  0.1.0 (23-12-2026).
+- Publicar (repo, PyPI, release, instalar en las apps, activar GitHub Pages) exige su permiso
+  expreso, versión a versión. Lo ha dado para la 0.1.0, la 0.1.1 y la 0.1.2.
 
 ## Fases
 
@@ -54,7 +54,8 @@ Petición 2026-12-15-green-alta (ficha en `../orange-hub/peticiones/`):
    contaminados). Nada de `fabrica-contaminada-2026-12-15.greenkb` se usa.
 3. Los seis widgets, ayuda y README en los dos idiomas (hecha el 23-12-2026 y probada por el
    usuario en el lienzo).
-4. Publicación de la 0.1.0 (hecha el 23-12-2026).
+4. Publicación: 0.1.0, 0.1.1 y 0.1.2 (23-12-2026).
+5. 0.2.0: ejemplos y manual web (hecha en local el 23-12-2026; ver «Pendientes conocidos»).
 
 ## Arquitectura
 
@@ -148,19 +149,26 @@ Ayuda: páginas `.rst` con contenedores `lang-en` y `lang-es`; capturas con
 `assets/capturas_ayuda.py <en|es>` (con el Python de Orange) y esquema con `assets/esquema_flujo.py`.
 Si cambia el aspecto de un widget, se repiten las capturas.
 
-Manual de usuario (Word y PDF, solo en español) en `manual/`; no entra en el paquete. Se rehace desde
-`manual/fuentes/`: `ejercicios.py CAPTURAS` (hace de verdad los nueve ejercicios e imprime sus
-cifras: unos 5 minutos, con el ordenador tranquilo) y `flujos.py CAPTURAS`, con el Python de Orange;
-luego `generar_manual.py CAPTURAS manual`, con un Python que tenga python-docx, Pillow y pypdf, y
-LibreOffice. Las capturas están en `~/Library/Caches/orange_gualbe_green/manual`. Las cifras del
-texto (`ejercicios_texto.py`) van a mano: si cambian un widget o el modelo, se contrastan.
+Manual de usuario (solo en español): Word y PDF en `manual/`, y web en `docs/` (GitHub Pages; no
+confundir con `doc/`, la ayuda). Ninguno entra en el paquete ni se edita a mano:
+`manual/fuentes/generar.sh` rehace los tres con las capturas ya hechas (medio minuto) y pasa
+`web/comprobar.py`; con `--capturas` repite antes los nueve ejercicios (unos 6 minutos, con el
+ordenador tranquilo). Las capturas están en `~/Library/Caches/orange_gualbe_green/manual`.
+
+- Los textos salen de `generar_manual.py` y `ejercicios_texto.py`; `maquetacion.py` los pone en Word y
+  `manual_web.py`, en la web, que añade la ayuda en español (`doc/widgets/*.rst` y `doc/methods.rst`)
+  y los ejemplos. **Si cambian la ayuda, los ejemplos o la versión, se rehace.**
+- Las cifras de `ejercicios_texto.py` van a mano: si cambian un widget o el modelo, se contrastan con
+  las que imprime `ejercicios.py`. Las de los ejercicios 2, 3 y 7 a 9 son de la 0.1.1 (el manual lo dice).
+- `manual/fuentes/web/` es el generador común de los add-ons, copiado tal cual de
+  `../orange_gualbe_fs`: no se cambia aquí; se pide a la sesión de fs y se vuelve a copiar.
+- Ninguna captura puede enseñar rutas ni datos personales.
 
 Ejemplos (Help → Example Workflows): `assets/generar_ejemplos.py`, con el Python de Orange.app
 (3.40), los monta con los widgets y escribe `tutorials/*.ows`: nunca se editan a mano.
 `tests/test_ejemplos.py` los abre, contrasta cada nota y pulsa sus botones;
-`tests/comprobar_wheel_ejemplos.py X.whl` los abre desde el paquete. `assets/ejemplos_lienzo.py` y el
-del wheel son comunes a los add-ons. `power_key` y `zone_key` van vacíos: Green Evaluation los
-rellena con el ordenador y el país de cada uno.
+`tests/comprobar_wheel_ejemplos.py X.whl` los abre desde el paquete.
+`power_key` y `zone_key` van vacíos: Green Evaluation los rellena con el ordenador y el país de cada uno.
 
 Base de fábrica: `assets/construir_base.py todo` (reanudable; `estado` dice por dónde va), y luego
 `paquete`, que la copia con el modelo a `orangecontrib/orange_gualbe_green/factory/` (8 MB, 2,8
@@ -181,15 +189,17 @@ Catálogo: `assets/seleccion_catalogo.txt` (la selección, a mano) → `assets/g
 
 Cada `tests/test_*.py` es un script ejecutable con el Python de Orange que sale con
 código distinto de 0 si algo falla. `probar.sh` los pasa solo en Orange.app: pásalos también con
-el Python de Orange-Gualbe.app. `test_fuentes.py` bloquea la red; `test_metafeatures.py` y
-`test_carga.py` miden tiempos y carga: pásalos sin nada más en marcha. `tests/_util.py` cambia la
-carpeta del almacén por una temporal: ninguna prueba toca las bases ni los modelos del usuario.
+el Python de Orange-Gualbe.app. `test_fuentes.py` bloquea la red. `test_metafeatures.py` y
+`test_carga.py` miden tiempos y carga: necesitan el Mac desocupado. Si fallan dentro de `probar.sh` con
+otras sesiones trabajando, repítelos solos antes de buscar un error, y dilo en el informe.
+`tests/_util.py` cambia la carpeta del almacén por una temporal: ninguna prueba toca las bases ni los modelos del usuario.
 
 ## Ficheros comunes con los otros add-ons
 
 Iguales en todos salvo el nombre del paquete: `.github/workflows/publish.yml`,
 `.gitignore`, `LICENSE`, `doc/conf.py` (salvo idioma y estáticos), la estructura de
-`pyproject.toml` y la cabecera de `widgets/__init__.py` (`WIDGET_HELP_PATH`). Si un
+`pyproject.toml`, la cabecera de `widgets/__init__.py` (`WIDGET_HELP_PATH`),
+`assets/ejemplos_lienzo.py`, `tests/comprobar_wheel_ejemplos.py` y `manual/fuentes/web/`. Si un
 cambio toca uno de ellos, dilo en el informe a la coordinadora.
 
 Licencia y autoría: cada `.py` nuevo lleva la cabecera SPDX y de copyright de los
@@ -209,4 +219,5 @@ repo no necesitan versión nueva.
 
 ## Pendientes conocidos
 
-- Ninguno.
+- Publicar la 0.2.0 y activar GitHub Pages (rama `main`, carpeta `/docs`): falta el permiso del usuario.
+  Hasta entonces, el enlace a la web que llevan el README y el CHANGELOG no funciona.

@@ -107,6 +107,10 @@ Detalles que importan:
   de fábrica no mejoran nada claro. Se guardan siempre en la base.
 - QDA se quitó del registro: falla en cuanto una clase tiene menos filas que columnas.
 - La carpeta de datos es la de Orange **sin versión**: actualizar Orange no pierde nada.
+- UCI da las fichas una a una: `entries(partial=…)` las enseña por lotes (`Source.by_batches`). Tras
+  `PATIENCE` fichas sin respuesta no se insiste con el resto: `Listing.missing` dice cuántas faltan.
+  A un servidor que no contesta se le pregunta `UNANSWERED` veces, y en otro hilo, para que parar o
+  cerrar el widget sea inmediato.
 - Importar: nada de pickle, y nunca se usa el archivo ajeno directamente. Cualquier campo nuevo
   de los formatos necesita su comprobación y su caso en `tests/test_almacen.py`.
 - Los mensajes del motor son `LocalizedError`/`LocalizedMessage`; `tests/test_i18n.py` exige su

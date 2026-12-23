@@ -8,9 +8,13 @@ from _qt import abre, cierra, espera, eventos, mensajes
 import os
 import shutil
 import socket
+import threading
+import time
 
 from orangecontrib.orange_gualbe_green import api
+from orangecontrib.orange_gualbe_green.core.cancel import Cancelled
 from orangecontrib.orange_gualbe_green.core.sources import SourceError, http
+from orangecontrib.orange_gualbe_green.core.sources.base import Listing
 from orangecontrib.orange_gualbe_green.widgets import owknowledgebase as kb
 from orangecontrib.orange_gualbe_green.widgets._shared import store
 from orangecontrib.orange_gualbe_green.widgets.owdatasetcatalog import OWDatasetCatalog
@@ -63,6 +67,65 @@ w.get_list()
 espera(w)
 socket.socket.connect = abrir
 check(w.Error.failure.is_shown(), "sin conexión, un mensaje: %s" % mensajes(w))
+
+
+# - un listado que llega por lotes y se corta -
+class PorLotes(api.Tables):
+    key, name, online, by_batches = "uci", "UCI", True, True
+    faltan, sigue = 1, threading.Event()
+
+    def cached_entries(self, should_stop=None):
+        return None
+
+    def is_downloaded(self, e):
+        return False
+
+    def entries(self, refresh=False, progress=None, should_stop=None, partial=None):
+        pedido.append(refresh)
+        todas = Listing(super().entries())
+        partial(todas[:1], 3)
+        while not self.sigue.wait(.01):
+            if should_stop():
+                raise Cancelled()
+        out = Listing(todas[:3 - self.faltan])
+        out.missing = self.faltan
+        return out
+
+
+pedido, fuente = [], PorLotes([tabla(50 + i, semilla=i) for i in range(3)])
+w._online = {"uci": fuente}
+w.source_key = "uci"
+w._source_changed()
+espera(w)
+w.get_list()
+check("Waiting for UCI" in w.count_label.text(), "dice que espera a la fuente")
+fin_ = time.monotonic() + 10
+while not w.entries and time.monotonic() < fin_:
+    eventos(1)
+check(len(w.table.rows_model.rows) == 1 and w.task is not None
+      and "1 of 3" in w.count_label.text(), "el primer lote se ve: %s" % w.count_label.text())
+w.table.selectAll()
+eventos()
+check(len(out["chosen"]) == 1 and w.task is not None, "y se puede elegir sin parar la lectura")
+w.stop_button.click()
+eventos()
+check(w.task is None and len(w.entries) == 1 and w.missing == 2
+      and w.list_button.text() == "Get the rest", "al parar queda lo leído")
+fuente.sigue.set()
+w.get_list()
+espera(w)
+check(len(w.entries) == 2 and "stopped answering" in " ".join(mensajes(w))
+      and "1 missing" in w.count_label.text() and not pedido[-1], "avisa de lo que falta")
+fuente.faltan = 0
+w.get_list()
+espera(w)
+check(len(w.entries) == 3 and not mensajes(w) and not pedido[-1]
+      and w.list_button.text() == "Update the list", "y luego se completa")
+w.get_list()
+espera(w)
+check(pedido[-1] and len(w.entries) == 3, "actualizar sí pregunta todo otra vez")
+w._choose_none()
+w.source_key = "openml"
 
 
 # - una fuente que falla a medias -

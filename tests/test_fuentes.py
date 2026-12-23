@@ -9,6 +9,8 @@ import hashlib
 import json
 import os
 import socket
+import threading
+import time
 
 import numpy as np
 import requests
@@ -17,7 +19,7 @@ from orangecontrib.orange_gualbe_green.core import experiments as ex
 from orangecontrib.orange_gualbe_green.core.cancel import Cancelled
 from orangecontrib.orange_gualbe_green.core.sources import (PMLB, UCI, Filter, Folder, Http, OpenML,
                                                             ReadError, SourceError, Tables, http,
-                                                            item, licence_status, search)
+                                                            item, licence_status, search, uci)
 from orangecontrib.orange_gualbe_green.core.sources.readers import read_arff, read_delimited
 
 
@@ -227,6 +229,59 @@ t = s.load(e[0])
 check([a.name for a in t.domain.attributes] == ["peso", "tipo"]
       and t.domain.class_var.name == "y" and len(t.domain.class_var.values) == 3,
       "UCI: papeles de las columnas")
+
+# UCI por lotes, y un servidor que deja de contestar
+def servidor(n, callados=()):
+    ficha = lambda i: js({"data": {"name": "c%d" % i, "num_instances": 50, "num_features": 1,
+                                   "tasks": ["Classification"], "variables": [
+                                       v("a", "Feature", "Integer"), v("y", "Target", "Binary")]}})
+    p = {u + "datasets/list?filter=python": js({"data": [{"id": i} for i in range(1, n + 1)]})}
+    p.update((u + "dataset?id=%d" % i, requests.ConnectTimeout() if i in callados else ficha(i))
+             for i in range(1, n + 1))
+    return p
+
+
+uci.BATCH_SECONDS, lotes, sitio = 0, [], carpeta()
+s = UCI(sitio, Http(sitio, Sesion(servidor(12))))
+e = s.entries(partial=lambda f, total: lotes.append((len(f), total)))
+check(lotes == [(i, 12) for i in range(1, 13)] and len(e) == 12 and e.missing == 0,
+      "UCI: las fichas llegan por lotes")
+
+sitio = carpeta()
+sesion = Sesion(servidor(60, range(11, 61)))
+s = UCI(sitio, Http(sitio, sesion))
+e = s.entries(should_stop=lambda: False)
+check([x.id for x in e] == [str(i) for i in range(1, 11)] and e.missing == 50
+      and len(sesion.pedidas) < 40, "UCI: si calla, no insiste con todas (%d peticiones)"
+      % len(sesion.pedidas))
+g = s.cached_entries()
+check(len(g) == 10 and g.missing == 50, "UCI: lo recibido queda guardado y se sabe cuántas faltan")
+sesion.paginas, sesion.pedidas = servidor(60), []
+e = s.entries()
+check(len(e) == 60 and e.missing == 0 and len(sesion.pedidas) == 50, "UCI: después pide solo el resto")
+sesion.paginas = {u + "datasets/list?filter=python": requests.ReadTimeout()}
+sesion.pedidas = []
+lanza(SourceError, lambda: s.entries(refresh=True), "UCI: no contesta", "No connection")
+check(len(sesion.pedidas) == http.UNANSWERED, "y no se insiste durante minutos")
+sitio = carpeta()
+check(UCI(sitio, Http(sitio)).cached_entries() is None, "UCI: sin nada guardado")
+
+
+# parar mientras el servidor no contesta
+class Lenta(Sesion):
+    def request(self, *a, **k):
+        suelta.wait(20)
+        return super().request(*a, **k)
+
+
+suelta, t0 = threading.Event(), time.monotonic()
+lanza(Cancelled, lambda: Http(carpeta(), Lenta({})).text(u + "x", should_stop=lambda: True),
+      "parar no espera al servidor")
+sigue = iter([False, False, True])
+lanza(Cancelled, lambda: Http(carpeta(), Lenta({})).text(
+    u + "x", should_stop=lambda: next(sigue, True)), "tampoco con la petición ya hecha")
+check(time.monotonic() - t0 < 3, "y es inmediato")
+suelta.set()
 
 # lectores
 disperso = b"@relation r\n@attribute a numeric\n@attribute b {x,y}\n@attribute c numeric\n" \

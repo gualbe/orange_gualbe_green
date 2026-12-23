@@ -3,7 +3,7 @@
 Cada versión se publica a la vez en GitHub (release `vX.Y.Z`) y en
 [PyPI](https://pypi.org/project/orange-gualbe-green/).
 
-## 0.1.0 (sin publicar)
+## 0.1.0 (2026-12-23)
 
 Primera versión. Seis widgets, con interfaz y ayuda en inglés y español:
 
@@ -12,7 +12,9 @@ Primera versión. Seis widgets, con interfaz y ayuda en inglés y español:
 - **Green Evaluation**: acierto, tiempo y memoria medidos; energía y CO₂ estimados; ahorro frente a
   probarlos todos.
 - **Meta-Features**: descripción de un conjunto y su sitio entre los conocidos.
-- **Dataset Catalog**: búsqueda y descarga de OpenML, PMLB, UCI o una carpeta.
+- **Dataset Catalog**: búsqueda y descarga de OpenML, PMLB, UCI o una carpeta. Los conjuntos de UCI
+  aparecen según llegan; si el servidor deja de contestar, queda lo recibido y después se pide solo
+  el resto.
 - **Knowledge Base**: bases de conocimiento propias; medición que se puede parar y reanudar.
 - **Recommendation Models**: entrenamiento, prueba y versiones de los modelos.
 

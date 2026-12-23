@@ -135,5 +135,6 @@ if __name__ == "__main__":
            ("tree", "lda", "majority"), phases=("quality",))
     fin_hilo.cancel()
     fuera.set()
+    hilo.join()          # si Python sale con el hilo dentro de BLAS, OpenBLAS puede no acabar
     check(len(b.runs()) == 15, "no se bloquea si otro hilo usa BLAS")
     fin()

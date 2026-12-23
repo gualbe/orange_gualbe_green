@@ -378,6 +378,15 @@ ES = {
     "Downloading {} ({} of {})": "Descargando {} ({} de {})",
     "Get the list": "Pedir la lista",
     "Update the list": "Actualizar la lista",
+    "Get the rest": "Pedir las que faltan",
+    "Waiting for {} to answer. If it is busy, it can take a minute.":
+        "Esperando a que conteste {}. Si está saturado, puede tardar un minuto.",
+    "reading the list: {} of {}…": "leyendo la lista: {} de {}…",
+    "{} missing": "faltan {}",
+    "{} stopped answering: {} datasets are missing. Press “Get the rest” later to ask only for "
+    "those.":
+        "{} ha dejado de contestar: faltan {} conjuntos. Pulse «Pedir las que faltan» más tarde "
+        "para pedir solo esos.",
     "Press “Get the list” to ask the source for its datasets.":
         "Pulse «Pedir la lista» para preguntar a la fuente por sus conjuntos.",
     "Choose datasets in the table (Ctrl or Shift for several).":

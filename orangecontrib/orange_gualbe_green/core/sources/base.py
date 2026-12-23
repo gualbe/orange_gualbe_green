@@ -12,7 +12,7 @@ from typing import Optional
 
 from ..dataset import CLASSIFICATION, REGRESSION
 from ..similarity import family_key
-from .http import DEFAULT_MAX_MB, Http, SourceError
+from .http import DEFAULT_MAX_MB, Http, SourceError  # noqa: F401
 
 
 @dataclass(frozen=True)
@@ -102,11 +102,17 @@ def licence_status(licence):
     return "open" if _OPEN.match(text) else "unknown"
 
 
+class Listing(list):
+    """Fichas de un listado; ``missing``, cuántas no se han podido pedir."""
+    missing = 0
+
+
 class Source:
     """Una fuente conectada. Las subclases dan ``entries``, ``details`` y ``_read``."""
     key = ""
     name = ""
     online = True
+    by_batches = False           # ``entries`` admite ``partial(fichas hasta ahora, total)``
 
     def __init__(self, root, http=None):
         self.root = root
@@ -118,14 +124,17 @@ class Source:
 
     def cached_entries(self, should_stop=None):
         """El listado guardado la última vez, sin usar la red, o ``None`` si no hay."""
-        # en una copia: otro hilo puede estar descargando con esta misma fuente
+        try:
+            return self._offline().entries(should_stop=should_stop)
+        except SourceError:
+            return None
+
+    def _offline(self):
+        """Una copia que solo usa la caché: otro hilo puede estar descargando con esta."""
         twin = copy.copy(self)
         twin.http = Http(self.http.cache_dir)
         twin.http.offline = True
-        try:
-            return twin.entries(should_stop=should_stop)
-        except SourceError:
-            return None
+        return twin
 
     def details(self, entry, should_stop=None):
         """La ficha completa: licencia, objetivo, dirección y huella de la descarga."""

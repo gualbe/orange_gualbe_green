@@ -299,12 +299,16 @@ class RowsTable(QTableView):
         if not self._quiet:
             self.changed.emit()
 
-    def set_rows(self, rows, keep=None):
-        """Cambia las filas y conserva la selección (o elige las claves ``keep``)."""
+    def set_rows(self, rows, keep=None, still=False):
+        """Cambia las filas y conserva la selección (o elige las claves ``keep``). Con ``still``
+        no se desplaza hasta ella."""
+        at = self.verticalScrollBar().value()
         keys = set(self.selected_keys() if keep is None else keep)
         self._quiet = True
         self.rows_model.set_rows(rows)
         self.select_keys(keys)
+        if still:
+            self.verticalScrollBar().setValue(at)
         self._quiet = False
         if rows and not self._sized:
             self._sized = True

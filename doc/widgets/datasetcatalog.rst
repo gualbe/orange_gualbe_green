@@ -30,6 +30,11 @@ Dataset Catalog
    chosen ones. This widget uses the network at no other moment. The list and
    the files are kept, so they are not downloaded again.
 
+   UCI gives its datasets one by one: they appear in the table as they arrive, in about 15
+   seconds, and you can already choose among them. If the server stops answering, or
+   you press **Stop**, what has arrived stays, and **Get the rest** asks only for what is
+   missing.
+
    **Choosing.** Filter by name, task, size or licence, and choose with
    Ctrl or Shift, or **Choose all shown**. The map shows how varied the choice is: the
    more varied the sizes, the more a model learns. What the filter hides stays chosen.
@@ -66,6 +71,10 @@ Dataset Catalog
    **Pedir la lista** consulta a la fuente sus conjuntos y **Descargar** trae los elegidos.
    Este widget no usa la red en ningún otro momento. La lista y los archivos se guardan, así
    que no se vuelven a descargar.
+
+   UCI da sus conjuntos uno a uno: aparecen en la tabla según llegan, en unos 15 segundos,
+   y ya se puede elegir entre ellos. Si el servidor deja de contestar, o si pulsa **Parar**,
+   queda lo recibido, y **Pedir las que faltan** pregunta solo por el resto.
 
    **Elegir.** Filtre por nombre, tarea, tamaño o licencia, y elija con Ctrl o
    Mayúsculas, o con **Elegir todos los que se ven**. El mapa enseña lo variada que es la

@@ -10,11 +10,13 @@ tampoco al redirigir.
 import hashlib
 import json
 import os
+import queue
+import threading
 import time
 from urllib.parse import urljoin, urlsplit
 
 from ...i18n import LocalizedError
-from ..cancel import check
+from ..cancel import Cancelled, check
 from ..store import write_atomic
 
 HOSTS = frozenset((
@@ -26,12 +28,17 @@ TIMEOUT = (10, 30)            # segundos para conectar y entre dos bloques de da
 MAX_REDIRECTS = 5
 MAX_JSON_MB = 64
 RETRIES = 4                   # OpenML responde 429 si se le pide deprisa
+UNANSWERED = 2                # intentos con un servidor que no contesta: cada uno son 30 s
 DEFAULT_MAX_MB = 200
 _CHUNK = 1 << 16
 
 
 class SourceError(LocalizedError):
     """Una fuente no responde o devuelve algo que no sirve (el mensaje dice qué)."""
+
+
+class Unreachable(SourceError):
+    """No se ha podido preguntar: más tarde puede que sí."""
 
 
 class Http:
@@ -53,7 +60,7 @@ class Http:
     def _open(self, url, method="GET", should_stop=None):
         """Respuesta abierta tras seguir las redirecciones una a una."""
         if self.offline:
-            raise SourceError("This has not been downloaded yet.")
+            raise Unreachable("This has not been downloaded yet.")
         import requests
         wait = 1.0
         for attempt in range(RETRIES):
@@ -66,8 +73,7 @@ class Http:
                     if parts.scheme != "https" or parts.hostname not in HOSTS \
                             or parts.port not in (None, 443):
                         raise SourceError("The address {} is not allowed.", target[:200])
-                    answer = self.session.request(method, target, stream=True,
-                                                  timeout=TIMEOUT, allow_redirects=False)
+                    answer = self._ask(method, target, should_stop)
                     if answer.status_code not in (301, 302, 303, 307, 308):
                         break
                     target = urljoin(target, answer.headers.get("Location", ""))
@@ -80,16 +86,51 @@ class Http:
                 answer.close()
                 if code != 429 and code < 500:
                     raise SourceError("The server answered with error {}.", code)
-                problem = SourceError("The server answered with error {}.", code)
+                problem, last = Unreachable("The server answered with error {}.", code), RETRIES
             except requests.RequestException as e:
-                problem = SourceError("No connection with {}.", urlsplit(url).hostname or "?")
+                problem = Unreachable("No connection with {}.", urlsplit(url).hostname or "?")
+                last = UNANSWERED
                 problem.__cause__ = e
-            if attempt == RETRIES - 1:
+            if attempt >= last - 1:
                 raise problem
             pause = float(retry_after) if str(retry_after or "").isdigit() else wait
             _sleep(min(pause, 30), should_stop)
             wait *= 3
         raise problem
+
+    def _ask(self, method, url, should_stop):
+        """La petición, en otro hilo si se puede parar: esperar a un servidor que no contesta
+        no debe impedir parar ni cerrar el widget."""
+        def ask():
+            return self.session.request(method, url, stream=True, timeout=TIMEOUT,
+                                        allow_redirects=False)
+        if should_stop is None:
+            return ask()
+        answers, gone = queue.SimpleQueue(), threading.Event()
+
+        def work():
+            try:
+                answer = ask()
+            except Exception as e:           # noqa: BLE001  (se lanza en el hilo que espera)
+                answers.put((None, e))
+                return
+            answers.put((answer, None))
+            if gone.is_set():
+                answer.close()
+
+        self.session                         # se crea aquí, no en varios hilos a la vez
+        threading.Thread(target=work, daemon=True, name="green-http").start()
+        while True:
+            try:
+                answer, error = answers.get(timeout=.1)
+            except queue.Empty:
+                if should_stop():
+                    gone.set()
+                    raise Cancelled() from None
+                continue
+            if error is not None:
+                raise error
+            return answer
 
     def text(self, url, max_age=7 * 86400, should_stop=None, refresh=False):
         """Texto de una dirección de metadatos, guardado en caché ``max_age`` segundos."""

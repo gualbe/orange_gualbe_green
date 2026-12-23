@@ -5,51 +5,82 @@
 
 Solo ofrece los conjuntos que UCI sirve ya como un único CSV con sus columnas descritas.
 """
+import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 
 from ..cancel import Cancelled
 from ..dataset import CLASSIFICATION, REGRESSION
-from .base import Entry, Source
-from .http import SourceError
+from .base import Entry, Listing, Source
+from .http import SourceError, Unreachable
 
 API = "https://archive.ics.uci.edu/api/"
+PATIENCE = 4                    # fichas sin respuesta antes de dejar de preguntar
+BATCH_SECONDS = 1.0             # cada cuánto se enseña lo que ha llegado
 LICENCE = "CC BY 4.0"           # la que UCI aplica a los conjuntos donados
 
 
 class UCI(Source):
     key = "uci"
     name = "UCI"
+    by_batches = True
 
-    def entries(self, refresh=False, progress=None, should_stop=None):
-        """El listado solo trae nombres: se piden las fichas, cuatro a la vez, con caché."""
+    def entries(self, refresh=False, progress=None, should_stop=None, partial=None):
+        """El listado solo trae nombres: se piden las fichas, cuatro a la vez, con caché.
+
+        Si el servidor deja de contestar, no se insiste con cada una de las que faltan: sale lo
+        que se tiene, y ``missing`` dice cuántas faltan. Al pedirlo otra vez, sigue por ahí.
+        """
         try:
             listed = self.http.json(API + "datasets/list?filter=python", refresh=refresh,
                                     should_stop=should_stop)["data"]
             ids = [str(int(r["id"])) for r in listed]
         except (KeyError, TypeError, ValueError) as e:
             raise SourceError("The server sent an answer that cannot be read.") from e
-        out = []
+        out, offline, silent, lost = Listing(), self._offline(), [], None
 
         def one(key):
+            """La ficha, ``None`` si está rota (no impide ver las demás) o el error de red."""
+            problem = None
+            if len(silent) < PATIENCE:
+                try:
+                    found = self._entry(key, refresh, should_stop)
+                    silent.clear()
+                    return found
+                except Unreachable as e:
+                    problem = e
+                    silent.append(key)
+                except SourceError:
+                    return None
             try:
-                return self._entry(key, refresh, should_stop)
+                return offline._entry(key)           # la guardada, aunque sea antigua
+            except Unreachable as e:
+                return problem or e
             except SourceError:
-                return None                  # una ficha rota no impide ver las demás
+                return None
 
+        shown = time.monotonic()
         with ThreadPoolExecutor(4) as pool:
             futures = [pool.submit(one, k) for k in ids]
             try:
                 for done, f in enumerate(futures, 1):
                     found = f.result()
-                    if found is not None:
+                    if isinstance(found, Unreachable):
+                        out.missing += 1
+                        lost = lost or found
+                    elif found is not None:
                         out.append(found)
                     if progress is not None:
                         progress(done, len(ids))
+                    if partial is not None and time.monotonic() - shown >= BATCH_SECONDS:
+                        partial(out[:], len(ids))
+                        shown = time.monotonic()
             except Cancelled:
                 for f in futures:
                     f.cancel()
                 raise
+        if lost is not None and not out:
+            raise lost
         return out
 
     def _entry(self, key, refresh=False, should_stop=None):

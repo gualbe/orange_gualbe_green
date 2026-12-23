@@ -13,7 +13,7 @@ import os
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "orangecontrib",
                     "orange_gualbe_green")
 LLAMADAS = {"tr", "LocalizedMessage", "LocalizedError", "DatasetError", "ModelError",
-            "StoreError", "KnowledgeError", "SourceError", "ReadError"}
+            "StoreError", "KnowledgeError", "SourceError", "Unreachable", "ReadError"}
 NO_SE_TRADUCEN = {"OpenML", "PMLB", "UCI", "Wh", "MCC", "Sans Serif", "WORLD", " Wh", " MB",
                   "CPU seconds", "expected loss", "loss, low", "loss, high", "risk of failure"}
 FIJOS = {"name", "description", "icon", "keywords"}      # atributos del widget

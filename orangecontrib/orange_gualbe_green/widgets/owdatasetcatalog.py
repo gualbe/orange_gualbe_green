@@ -36,14 +36,22 @@ def _list(source, online, refresh, state):
     state.set_status(tr("Reading the list…"))
     stop = state.is_interruption_requested
     if online or not source.online or source.key == "curated":
-        entries = source.entries(refresh=refresh, progress=progress_of(state), should_stop=stop)
+        batches = {"partial": lambda found, total: state.set_partial_result(
+            (*_ready(source, found), total))} if source.by_batches else {}
+        entries = source.entries(refresh=refresh, progress=progress_of(state), should_stop=stop,
+                                 **batches)
     else:
         entries = source.cached_entries(should_stop=stop)
         if entries is None:
-            return "list", None, set()
+            return "list", None, set(), 0, online
+    return "list", *_ready(source, entries), getattr(entries, "missing", 0), online
+
+
+def _ready(source, entries):
+    """Las fichas con su familia y las claves de las que ya están descargadas."""
     families = api.group_families([(e.name, e.rows, e.columns, e.classes) for e in entries])
     entries = [e if e.family else replace(e, family=f) for e, f in zip(entries, families)]
-    return "list", entries, {e.key for e in entries if source.is_downloaded(e)}
+    return entries, {e.key for e in entries if source.is_downloaded(e)}
 
 
 def _fetch(source, entries, max_mb, first, state):
@@ -116,6 +124,8 @@ class OWDatasetCatalog(GreenWidget):
             "chosen_by_source": _chosen_setting})
         self.entries, self.downloaded, self.source = [], set(), None
         self.listed, self.kind, self.table_data = False, "", None
+        self.missing = 0              # fichas que la fuente no ha llegado a dar
+        self.reading = None           # (leídas, total) mientras llega un listado
         self._online = None
 
         box = self.tbox(self.controlArea, "Source")
@@ -186,7 +196,7 @@ class OWDatasetCatalog(GreenWidget):
         self._field(row, "Largest download:", spin)
         box.layout().addLayout(row)
         self.get_button = self.tbutton(box, "Download", self.download, autoDefault=False)
-        self.stop_button = self.tbutton(box, "Stop", self.halt, autoDefault=False)
+        self.stop_button = self.tbutton(box, "Stop", self._stop_pressed, autoDefault=False)
         self.none_button = self.tbutton(box, "Choose none", self._choose_none, autoDefault=False)
         gui.rubber(self.controlArea)
 
@@ -285,6 +295,7 @@ class OWDatasetCatalog(GreenWidget):
         self.halt()
         self.clear_notes()
         self.entries, self.downloaded, self.listed, self.table_data = [], set(), False, None
+        self.missing, self.reading = 0, None
         self.source = self._make_source()
         folder = self.source_key == "folder"
         self.folder_button.setVisible(folder)
@@ -310,8 +321,29 @@ class OWDatasetCatalog(GreenWidget):
     def get_list(self):
         """Pide el listado a la fuente: la única ocasión en que se consulta."""
         self.clear_notes()
-        self.kind = "list"
-        self.launch(_list, self.source, True, self.listed)
+        self.kind, self.reading = "list", (0, None)
+        # si faltan fichas se piden solo esas; si no, se vuelve a preguntar todo
+        self.launch(_list, self.source, True, self.listed and not self.missing)
+        self._show_count()
+
+    def on_partial_result(self, result):
+        """Un lote del listado: se ve sin esperar al resto."""
+        entries, downloaded, total = result
+        self.reading = len(entries), total
+        # al actualizar, lo que ya se veía sigue hasta que llega lo nuevo
+        merged = {e.key: e for e in self.entries}
+        merged.update((e.key, e) for e in entries)
+        self.entries = list(merged.values())
+        self.downloaded |= downloaded
+        self.show_table()
+
+    def _stop_pressed(self):
+        reading, self.reading = self.reading, None
+        self.halt()
+        if reading is not None and self.entries and not self.listed:
+            self.missing = max((reading[1] or 0) - reading[0], 0)
+            self.send_chosen()
+        self._show_count()
 
     # - filtro -
     def _filter_set(self, attr, value):
@@ -400,9 +432,14 @@ class OWDatasetCatalog(GreenWidget):
     def completed(self, result):
         kind = result[0]
         if kind == "list":
-            _, entries, self.downloaded = result
+            _, entries, self.downloaded, self.missing, online = result
+            self.reading = None
             self.listed = entries is not None
             self.entries = entries or []
+            if online and self.missing:
+                self.say(self.Warning.note, "{} stopped answering: {} datasets are missing. Press "
+                         "“Get the rest” later to ask only for those.", self.source.name,
+                         self.missing)
             self.show_all()
             self.send_chosen()
             # diferido: no se puede lanzar una tarea al acabar otra (trampa 25)
@@ -423,8 +460,11 @@ class OWDatasetCatalog(GreenWidget):
         self.busy(False)
 
     def failed(self):
-        self.table_data = None
-        self.Outputs.data.send(None)
+        self.reading = None
+        self._show_count()
+        if self.kind != "list":
+            self.table_data = None
+            self.Outputs.data.send(None)
 
     def _send_table(self, table, entry):
         self.table_data = entry.key if table is not None else None
@@ -452,20 +492,32 @@ class OWDatasetCatalog(GreenWidget):
         self.show_table()
 
     def bind_list_button(self):
-        self.list_button.setText(tr("Update the list") if self.listed else tr("Get the list"))
+        self.list_button.setText(tr("Get the rest") if self.missing else
+                                 tr("Update the list") if self.listed else tr("Get the list"))
 
     def show_table(self):
         found = self.shown()
-        self.table.set_rows(found, keep=self.chosen)
-        if not self.entries and not self.listed and self.source_key not in ("curated", "folder"):
-            self.count_label.setText(tr("Press “Get the list” to ask the source for its datasets."))
-        else:
-            self.count_label.setText(tr("{} of {} datasets").format(
-                num(len(found), 0), num(len(self.entries), 0)))
+        self.table.set_rows(found, keep=self.chosen, still=self.reading is not None)
+        self._show_count()
         self.all_button.setEnabled(bool(found))
         self._show_chosen()
         self._draw_map()
         self._show_details()
+
+    def _show_count(self):
+        self.bind_list_button()
+        shown = tr("{} of {} datasets").format(
+            num(len(self.table.rows_model.rows), 0), num(len(self.entries), 0))
+        if self.reading is not None and self.reading[1]:
+            shown += " · " + tr("reading the list: {} of {}…").format(*self.reading)
+        elif self.reading is not None:
+            shown = tr("Waiting for {} to answer. If it is busy, it can take a minute.").format(
+                self.source.name)
+        elif self.missing:
+            shown += " · " + tr("{} missing").format(num(self.missing, 0))
+        elif not self.entries and not self.listed and self.source_key not in ("curated", "folder"):
+            shown = tr("Press “Get the list” to ask the source for its datasets.")
+        self.count_label.setText(shown)
 
     def _show_chosen(self):
         n, here = len(self.chosen), sum(k in self.downloaded for k in self.chosen)

@@ -174,6 +174,15 @@ w.table.select_keys([w.entries[1].key])
 eventos()
 espera(w)
 check(out["data"].name == "dos" and len(out["chosen"]) == 1, "elegir otra ya descargada la abre")
+# la ficha: lo que cuenta la fuente, y qué se dice si no cuenta nada
+for extra, esperado in (({}, None), ({"about": ""}, "The source gives no description."),
+                        ({"about": "Datos <de> prueba"}, "Datos &lt;de&gt; prueba")):
+    w._current().extra.clear()
+    w._current().extra.update(extra)
+    w._show_details()
+    check((esperado or "") in w.details.text()
+          and ("no description" in w.details.text()) == (extra == {"about": ""}),
+          "descripción: %s" % (esperado or "nada, si aún no se ha pedido"))
 ajustes = w.settingsHandler.pack_data(w)
 seleccion = out["chosen"]
 cierra(w)

@@ -7,7 +7,7 @@ import io
 from dataclasses import replace
 
 from ..dataset import CLASSIFICATION, REGRESSION
-from .base import Entry, Source
+from .base import Entry, Source, description
 from .http import SourceError
 
 RAW = "https://raw.githubusercontent.com/EpistasisLab/pmlb/master/"
@@ -42,19 +42,19 @@ class PMLB(Source):
         import yaml
         url = "%s%s/%s.tsv.gz" % (FILES, entry.id, entry.id)
         size, tag = self.http.size(url, should_stop)
-        kinds, about = {}, ""
+        kinds, about = {}, {}
         try:
-            about = self.http.text("%sdatasets/%s/metadata.yaml" % (RAW, entry.id),
-                                   should_stop=should_stop)
-            spec = yaml.safe_load(about) or {}
+            text = self.http.text("%sdatasets/%s/metadata.yaml" % (RAW, entry.id),
+                                  should_stop=should_stop)
+            spec = yaml.safe_load(text) or {}
             for f in spec.get("features") or ():
                 kinds[str(f["name"])] = ("numeric" if f.get("type") == "continuous"
                                          else "nominal")
-            about = str(spec.get("description") or "")
+            about = {"about": description(spec.get("description"))}
         except (SourceError, yaml.YAMLError, KeyError, TypeError, AttributeError):
             kinds = {}                     # sin ficha, los tipos se deducen de los datos
         return replace(entry, size=size, extra={
-            **entry.extra, "url": url, "kinds": kinds, "about": about[:4000],
+            **entry.extra, "url": url, "kinds": kinds, **about,
             "expected_sha256": tag if len(tag) == 64 else None})
 
     def _read(self, entry, data):

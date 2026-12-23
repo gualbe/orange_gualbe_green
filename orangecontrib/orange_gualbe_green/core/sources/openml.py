@@ -6,7 +6,7 @@ import math
 from dataclasses import replace
 
 from ..dataset import CLASSIFICATION, REGRESSION
-from .base import Entry, Source
+from .base import Entry, Source, description
 from .http import SourceError
 
 API = "https://www.openml.org/api/v1/json/"
@@ -83,7 +83,7 @@ class OpenML(Source):
             "url": "https://www.openml.org/data/v1/download/%s" % d.get("file_id"),
             "md5": d.get("md5_checksum") or None, "target": d.get("default_target_attribute"),
             "ignore": listed(d.get("ignore_attribute")) + listed(d.get("row_id_attribute")),
-            "about": str(d.get("description") or "")[:4000], "tags": listed(d.get("tag")),
+            "about": description(d.get("description")), "tags": listed(d.get("tag")),
             "origin": str(d.get("original_data_url") or ""), "format": d.get("format")})
 
     def _read(self, entry, data):

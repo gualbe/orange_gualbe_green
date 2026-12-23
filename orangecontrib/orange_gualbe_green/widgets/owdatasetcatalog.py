@@ -570,6 +570,8 @@ class OWDatasetCatalog(GreenWidget):
         about = str(e.extra.get("about") or "")
         if about:
             lines.append("<br>" + esc(about[:1500]))
+        elif "about" in e.extra:                # ya se ha pedido la ficha, y no la trae
+            lines.append("<br><i>%s</i>" % tr("The source gives no description."))
         self.details.setText("<br>".join(lines))
 
     def send_report(self):

@@ -16,6 +16,10 @@ Cada versión se publica a la vez en GitHub (release `vX.Y.Z`) y en
 
   Al abrirlos no se entrena, no se descarga y no se guarda nada: eso ocurre al pulsar los botones que
   indican las notas.
+- Corregido: **Dataset Catalog** enseñaba como descripción de muchos conjuntos de PMLB un texto de
+  relleno, «None yet. See our contributing guide…». Ahora dice que la fuente no da ninguna
+  descripción, también en los ya descargados y en los de OpenML y UCI que la traen vacía.
+- El manual de usuario se ha puesto al día, con un apartado sobre los ejemplos.
 
 ## 0.1.2 (2026-12-23)
 

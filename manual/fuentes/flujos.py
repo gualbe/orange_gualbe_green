@@ -1,17 +1,21 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Gualberto Asencio Cortés
 # Part of orange_gualbe_green. See the LICENSE and NOTICE files for details.
-"""Dibujos del manual: los workflows, los iconos y el esquema de la idea.
+"""Dibujos del manual: los workflows, los iconos, el esquema de la idea y los ejemplos.
 
     python flujos.py CARPETA_DE_CAPTURAS        (con el Python de Orange, en macOS o Windows)
 """
+import glob
 import os
 
-from lienzo import CAPTURAS, DATA, RAIZ, dibuja, errores
+from lienzo import CAPTURAS, DATA, RAIZ, REGISTRO, _oculta, dibuja, errores, pausa
 
 from AnyQt.QtCore import QPointF, QRectF, Qt
 from AnyQt.QtGui import QColor, QFont, QImage, QPainter, QPen, QPolygonF
 from AnyQt.QtSvg import QSvgRenderer
+from AnyQt.QtWidgets import QWidget
+from orangecanvas.preview import previewdialog, previewmodel
+from orangecanvas.registry import set_global_registry
 
 SUAVES = QPainter.RenderHint.Antialiasing | QPainter.RenderHint.TextAntialiasing
 
@@ -68,6 +72,24 @@ def idea():
     im.save(os.path.join(CAPTURAS, "idea.png"))
 
 
+def ejemplos():
+    """El cuadro Help → Example Workflows con los del add-on, sin la ruta de este ordenador."""
+    set_global_registry(REGISTRO)               # con él dibuja las miniaturas
+    d = previewdialog.PreviewDialog()
+    d.setModel(previewmodel.PreviewModel(items=[previewmodel.PreviewItem(path=p) for p in sorted(
+        glob.glob(os.path.join(RAIZ, "orangecontrib", "orange_gualbe_green", "tutorials", "*.ows")))]))
+    _oculta(d)
+    d.model().delayedScanUpdate()
+    pausa(3)
+    d.setCurrentIndex(2)
+    pausa(1)
+    for nombre in ("path-label", "path-text"):
+        d.findChild(QWidget, nombre).hide()     # si Orange les cambia el nombre, falla aquí
+    pausa(.3)
+    d.grab().toImage().save(os.path.join(CAPTURAS, "ejemplos.png"))
+    d.hide()
+
+
 def workflows():
     tres = ("First Learner", "Second Learner", "Third Learner")
     sample, rest, rec = "Data Sample", "Remaining Data", "Recommendation"
@@ -115,4 +137,5 @@ if __name__ == "__main__":
         icono(n)
     idea()
     workflows()
+    ejemplos()
     assert not errores

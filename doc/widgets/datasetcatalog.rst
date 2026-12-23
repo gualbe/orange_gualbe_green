@@ -45,6 +45,9 @@ Dataset Catalog
      restrictions. Each dataset has its own licence: respecting it is up to you.
    - *Largest download* skips the larger ones.
 
+   Below the map are the details of the chosen dataset. Once it is downloaded, they include
+   its description, if the source gives one.
+
 .. container:: lang-es
 
    **¿Dónde encuentro conjuntos de datos?** Busca en repositorios públicos, o en una
@@ -86,3 +89,6 @@ Dataset Catalog
    - *Licencia*: verde si es abierta, naranja si conviene leer su página, roja si tiene
      restricciones. Cada conjunto tiene la suya: respetarla corre de su cuenta.
    - *Descarga máxima* se salta los más grandes.
+
+   Debajo del mapa están los detalles del conjunto elegido. Una vez descargado, incluyen
+   su descripción, si la fuente la da.

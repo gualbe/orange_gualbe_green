@@ -9,7 +9,7 @@ def escribe(m):
     m.p("Los nueve ejercicios van de menos a más. Los cinco primeros enseñan el uso diario; del "
         "sexto al octavo, a crear un modelo propio; el noveno lo junta todo. Usan conjuntos que "
         "vienen con Orange (*File → Browse documentation datasets*), salvo el sexto, que descarga "
-        "uno pequeño.")
+        "uno pequeño. Si prefiere empezar por un workflow ya montado, vea el apartado 2.5.")
     m.tabla(["N.º", "Ejercicio", "Aprenderá a…"], [
         ["1", "Su primera recomendación", "Elegir entre tres algoritmos y comprobarlo"],
         ["2", "¿Cuánto cuesta?", "Medir tiempo, energía y CO₂"],
@@ -20,9 +20,11 @@ def escribe(m):
         ["7", "Ampliar la base de conocimiento", "Medir sus propias tablas"],
         ["8", "Entrenar su propio modelo", "Leer el veredicto y gestionar versiones"],
         ["9", "Caso completo", "Ir de los datos a las predicciones"]], [1.1, 6.5, 9.0])
-    m.recuadro("nota", "Las pantallas y las cifras son reales, obtenidas con la versión 0.1.1 en un "
-               "Mac con Apple silicon. El acierto que usted obtenga debería ser el mismo o casi; los "
-               "tiempos y la energía dependen de su ordenador.")
+    m.recuadro("nota", "Las pantallas y las cifras son reales, obtenidas en un Mac con Apple silicon. "
+               "Los tiempos, la energía y los modelos propios (ejercicios 2, 3 y 7 a 9) se midieron "
+               "con la versión 0.1.1, y desde entonces no ha cambiado la forma de calcularlos; el "
+               "resto se ha comprobado con la 0.2.0. El acierto que usted obtenga debería ser el "
+               "mismo o casi; los tiempos y la energía dependen de su ordenador.")
 
     # - 1 -
     m.ficha(1, "Su primera recomendación", "Inicial", "10 min",
@@ -212,6 +214,8 @@ def escribe(m):
              ancho=14.5)
     m.recuadro("observa", [
         "Lo descargado se guarda: la próxima vez, el conjunto se abre sin usar la red.",
+        "A la derecha dice «La fuente no da ninguna descripción.»: muchos conjuntos de PMLB no la "
+        "traen.",
         "Si elige varios, *Data* envía solo el primero; *Datasets* los lleva todos a Knowledge "
         "Base."])
     m.recuadro("consejo", "En OpenML, PMLB y UCI, pulse antes «Pedir la lista». UCI los da de uno en "

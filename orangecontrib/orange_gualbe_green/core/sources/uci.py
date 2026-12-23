@@ -11,7 +11,7 @@ from dataclasses import replace
 
 from ..cancel import Cancelled
 from ..dataset import CLASSIFICATION, REGRESSION
-from .base import Entry, Listing, Source
+from .base import Entry, Listing, Source, description
 from .http import SourceError, Unreachable
 
 API = "https://archive.ics.uci.edu/api/"
@@ -103,7 +103,7 @@ class UCI(Source):
                               for v in variables},
                     "ignore": [str(v["name"]) for v in variables
                                if v.get("role") not in ("Feature", "Target")],
-                    "about": str(d.get("abstract") or ""), "area": d.get("area") or "",
+                    "about": description(d.get("abstract")), "area": d.get("area") or "",
                     "characteristics": d.get("characteristics") or []})
         except (KeyError, TypeError, AttributeError) as e:
             raise SourceError("The server sent an answer that cannot be read.") from e

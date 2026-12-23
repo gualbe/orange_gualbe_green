@@ -405,6 +405,7 @@ ES = {
     "Chosen: {}. Already here: {}.": "Elegidos: {}. Ya descargados: {}.",
     "Chosen but hidden by the filter: {}.": "Elegidos que el filtro esconde: {}.",
     "Open its page": "Abrir su página",
+    "The source gives no description.": "La fuente no da ninguna descripción.",
     "Recommended (reviewed one by one)": "Recomendados (revisados uno a uno)",
     "A folder of this computer": "Una carpeta de este ordenador",
     "Filter": "Filtro",

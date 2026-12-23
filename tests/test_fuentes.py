@@ -20,6 +20,7 @@ from orangecontrib.orange_gualbe_green.core.cancel import Cancelled
 from orangecontrib.orange_gualbe_green.core.sources import (PMLB, UCI, Filter, Folder, Http, OpenML,
                                                             ReadError, SourceError, Tables, http,
                                                             item, licence_status, search, uci)
+from orangecontrib.orange_gualbe_green.core.sources.base import description
 from orangecontrib.orange_gualbe_green.core.sources.readers import read_arff, read_delimited
 
 
@@ -145,6 +146,8 @@ check(i.info["licence"] == "" and i.family == "german-credit" and isinstance(i, 
 o.forget(e[0])
 check(not o.is_downloaded(e[0]), "olvidar")
 
+check(o.details(e[0]).extra["about"] == "d", "OpenML: descripción")
+
 # límites y fallos
 url = "https://www.openml.org/s3/datasets/x.arff"
 
@@ -203,6 +206,28 @@ check([x.task for x in e] == ["classification", "regression"] and e[1].classes i
 t = s.load(e[0])
 check(len(t) == 80 and t.domain["grupo"].is_discrete and t.domain["edad"].is_continuous
       and s.details(e[0]).size == len(tsv), "PMLB: tipos de la ficha, gzip y huella")
+check(s.details(e[0]).extra["about"] == "prueba", "PMLB: descripción")
+RELLENO = "None yet. See our contributing guide to help us add one."
+con = lambda texto: PMLB(carpeta(), Http(carpeta(), Sesion(
+    {**paginas, p + "datasets/uno/metadata.yaml": Respuesta(body=texto)})))
+check(con(ficha.replace(b"prueba", RELLENO.encode())).details(e[0]).extra["about"] == "",
+      "PMLB: el texto de relleno no es una descripción")
+check("about" not in con(b"a: [").details(e[0]).extra, "PMLB: una ficha rota no se enseña")
+antigua = os.path.join(s.root, "downloads", "pmlb", "uno", "entry.json")
+with open(antigua, encoding="utf-8") as g:
+    guardada = json.load(g)
+guardada["extra"]["about"] = RELLENO
+with open(antigua, "w", encoding="utf-8") as g:
+    json.dump(guardada, g)
+n = len(s.http.session.pedidas)
+check(s.download(e[0]).extra["about"] == "" and len(s.http.session.pedidas) == n,
+      "PMLB: tampoco en lo que ya estaba descargado")
+PLANTILLA = "**Author**:   \n**Source**: Unknown - Date unknown  \n**Please cite**:   \n\n"
+check([description(x) for x in (RELLENO, " none yet ", PLANTILLA, "\n\n", None, "%%%%")] == [""] * 6,
+      "rellenos de las tres fuentes")
+check(all(description(x) == x.strip() for x in (
+    PLANTILLA + "Pizza cutter", "Source: UCI", "None yet known cases of a rare disease " * 4,
+    "Unknown fruits", "Author: Ana")), "una descripción de verdad se respeta, aunque sea corta")
 paginas[f] = Respuesta(body=tsv, headers={"ETag": '"%s"' % ("0" * 64)})
 lanza(SourceError, lambda: PMLB(carpeta(), Http(carpeta(), Sesion(paginas))).load(e[0]),
       "PMLB: huella distinta", "checksum")
@@ -224,6 +249,7 @@ paginas = {
     "https://archive.ics.uci.edu/static/5.csv": Respuesta(body=csv.encode())}
 s = UCI(carpeta(), Http(carpeta(), Sesion(paginas)))
 e = s.entries()
+check(e[0].extra["about"] == "", "UCI: sin resumen")
 check(len(e) == 1 and e[0].licence == "CC BY 4.0", "UCI: una ficha rota no impide ver las demás")
 t = s.load(e[0])
 check([a.name for a in t.domain.attributes] == ["peso", "tipo"]

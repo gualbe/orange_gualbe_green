@@ -102,6 +102,19 @@ def licence_status(licence):
     return "open" if _OPEN.match(text) else "unknown"
 
 
+# «None yet. See our contributing guide…» en PMLB y la plantilla sin rellenar de OpenML
+_FILLER = re.compile(r"\s*none yet\b.{0,80}", re.I)
+_TEMPLATE = re.compile(r"\b(author|source|please cite)\b(?=\W*:)|\b(date )?unknown\b", re.I)
+
+
+def description(text):
+    """La descripción que da la fuente, o ``""`` si solo es un texto de relleno."""
+    text = str(text or "").strip()
+    if _FILLER.fullmatch(text) or not re.search(r"\w", _TEMPLATE.sub("", text)):
+        return ""
+    return text[:4000]
+
+
 class Listing(list):
     """Fichas de un listado; ``missing``, cuántas no se han podido pedir."""
     missing = 0
@@ -179,6 +192,8 @@ class Source:
             with open(record, encoding="utf-8") as f:
                 values = json.load(f)
             values["suites"] = tuple(values["suites"])
+            if "about" in values["extra"]:          # las guardadas por la 0.1 traen el relleno
+                values["extra"]["about"] = description(values["extra"]["about"])
             return Entry(**values)
         except (OSError, ValueError, TypeError, KeyError):
             return None
@@ -222,5 +237,5 @@ def item(source, entry, **kwargs):
                 entry.family or family_key(entry.name), provenance(entry))
 
 
-__all__ = ["CLASSIFICATION", "REGRESSION", "Entry", "Filter", "Source", "SourceError", "item",
-           "licence_status", "provenance", "search"]
+__all__ = ["CLASSIFICATION", "REGRESSION", "Entry", "Filter", "Source", "SourceError",
+           "description", "item", "licence_status", "provenance", "search"]

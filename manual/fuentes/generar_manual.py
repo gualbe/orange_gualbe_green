@@ -13,6 +13,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import tomllib
 
 import ejercicios_texto
 from docx.enum.text import WD_ALIGN_PARAGRAPH
@@ -20,7 +21,9 @@ from docx.shared import Pt
 from maquetacion import GRIS, SUAVE, VERDE_HEX, Manual
 
 NOMBRE = "Manual_usuario_orange_gualbe_green"
-VERSION = "0.1.1"
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "pyproject.toml"),
+          "rb") as _f:
+    VERSION = tomllib.load(_f)["project"]["version"]
 SOFFICE = "/Applications/LibreOffice.app/Contents/MacOS/soffice"
 WIDGETS = (
     ("recommender", "Algorithm Recommender", "Propone **tres algoritmos que se complementan** para "
@@ -58,6 +61,7 @@ def portada(m):
     m.rico(c.paragraphs[0], "**Qué encontrará en este manual**")
     for tx in ("Cómo elegir algoritmo sin probarlos todos, y qué se puede esperar de ello.",
                "Los seis widgets, con cada control señalado y explicado.",
+               "Cuatro workflows de ejemplo que ya vienen montados en Orange.",
                "Nueve ejercicios guiados, con las pantallas y las cifras que se obtienen.",
                "Cómo leer los resultados: pérdida, riesgo, veredicto, energía y CO₂.",
                "Qué hacer ante cada aviso, un glosario y el uso desde Python."):
@@ -119,6 +123,7 @@ def introduccion(m):
     m.h2("1.4. Por dónde empezar")
     m.tabla(["Si quiere…", "Vaya a…", "Necesitará"], [
         ["Probarlo cuanto antes", "Apartado 2.1 y ejercicio 1", "Unos 15 minutos"],
+        ["Ver un workflow ya montado", "Apartado 2.5", "El add-on instalado"],
         ["Elegir algoritmo en su trabajo diario", "Ejercicios 1 a 5", "Una hora"],
         ["Ver un proyecto de principio a fin", "Ejercicio 9", "15 minutos, tras el 2"],
         ["Crear su propio modelo de recomendación", "Ejercicios 6 a 8", "Haber hecho el 1"],
@@ -168,6 +173,28 @@ def primeros_pasos(m):
         "dibujada la quita.", junto=True)
     m.figura("ej1_enlaces", "El cuadro de conexiones de Orange con las tres salidas de Algorithm "
              "Recommender unidas a la entrada Learner de Test and Score.", 10.5)
+    m.h2("2.5. Workflows de ejemplo")
+    m.p("Desde la versión 0.2.0, el add-on trae cuatro workflows ya montados, con datos que vienen con "
+        "Orange y notas en inglés y en español que dicen qué mirar y qué pulsar.")
+    m.pasos("Abra el menú **Help → Example Workflows**.",
+            "Busque los que empiezan por **Green Computing**: los demás son de Orange o de otros "
+            "add-ons.",
+            "Elija uno y pulse **Open**.")
+    m.figura("ejemplos", "Los cuatro ejemplos en el cuadro Example Workflows.", 11)
+    m.tabla(["Ejemplo", "Qué enseña", "Qué hacer en él", "Para seguir"], [
+        ["**1.** Three algorithms to try", "Los tres recomendados para unos datos de animales, y que "
+         "no tienen por qué ser los tres primeros de la tabla.", "Solo mirar.", "Ejercicio 1"],
+        ["**2.** Is this dataset like the known ones?", "Un conjunto corriente y otro raro para el "
+         "modelo, descritos con los mismos números.", "Solo mirar.", "Ejercicio 5"],
+        ["**3.** Measure accuracy, time, energy and CO₂", "Medir los tres y comprobar el mejor con "
+         "filas apartadas.", "«Medir», en Green Evaluation.", "Ejercicios 2 y 9"],
+        ["**4.** A recommendation model with your own data", "Ampliar la base de conocimiento, "
+         "entrenar un modelo y recomendar con él.", "«Copiar…» y «Medir», en Knowledge Base; "
+         "«Entrenar», en Recommendation Models.", "Ejercicios 6 a 8"]], [4.4, 5.6, 4.2, 2.4], 9)
+    m.recuadro("nota", "Al abrirlos no se entrena, no se descarga ni se guarda nada: eso ocurre solo "
+               "al pulsar los botones. «Medir» puede tardar uno o dos minutos. Orange abre una copia "
+               "sin nombre: cámbiela sin miedo y, si quiere conservarla, guárdela con **File → Save "
+               "As…**")
 
 
 def widgets(m):
@@ -267,7 +294,8 @@ def widgets(m):
         ("Tabla", "Un conjunto por fila. Elija varios con Ctrl (Cmd en Mac) o Mayúsculas. Lo que el "
          "filtro esconde sigue elegido."),
         ("Mapa", "Filas y atributos de cada uno. Para una base conviene una elección variada."),
-        ("Detalles", "Tarea, tamaño, licencia y enlace a la página del conjunto elegido."))
+        ("Detalles", "Tarea, tamaño, licencia y enlace a la página del conjunto elegido. Una vez "
+         "descargado, también su descripción, si la fuente la da."))
     m.tabla(["Fuente", "Qué ofrece", "¿Usa la red para la lista?"], [
         ["Recomendados", "Los 387 de la base de fábrica, revisados uno a uno.", "No"],
         ["OpenML", "Miles, de todo tipo y calidad. «Colección» deja los de comparativas conocidas.",

@@ -331,7 +331,9 @@ class Manual:
         tope = int(ancho / 2.54 * 260)          # 260 ppp bastan para imprimir
         if im.width > tope:
             im = im.resize((tope, round(im.height * tope / im.width)), Image.LANCZOS)
-        im.quantize(256, dither=Image.Dither.NONE).save(path, optimize=True)
+        # MEDIANCUT deja en gris las líneas finas de color; MAXCOVERAGE solo, sin kmeans, tiñe los grises
+        im = im.quantize(256, Image.Quantize.MAXCOVERAGE, 3, dither=Image.Dither.NONE)
+        im.save(path, optimize=True)
         p = self.doc.add_paragraph()
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         p.paragraph_format.keep_with_next, p.paragraph_format.space_after = True, Pt(2)

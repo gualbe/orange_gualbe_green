@@ -13,7 +13,11 @@ import socket
 import sys
 from xml.etree import ElementTree
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets"))
+ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets")
+if not os.path.isdir(ASSETS):
+    print("SALTADO: necesita assets/, que está en el repositorio y no en el sdist")
+    sys.exit(0)
+sys.path.insert(0, ASSETS)
 
 import ejemplos_lienzo as lienzo  # noqa: E402  (antes que nada de Orange)
 from generar_ejemplos import ALMACEN, EJEMPLOS  # noqa: E402

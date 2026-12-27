@@ -118,13 +118,13 @@ installed separately. No code from Orange or from other projects has been copied
 
 ### Citing
 
-Cite the add-on with its general DOI, which always leads to the latest version:
+With its general Zenodo DOI, which always leads to the latest version:
 
-> Asencio Cortés, G. (2026). *orange_gualbe_green* (version X.Y.Z) [Software]. Zenodo.
+> Asencio Cortés, G. (2026). *orange_gualbe_green* [Software]. Zenodo.
 > https://doi.org/10.5281/zenodo.25567384
 
 The metadata are in [`CITATION.cff`](https://github.com/gualbe/orange_gualbe_green/blob/main/CITATION.cff); GitHub gives them
-in APA or BibTeX format with “Cite this repository”.
+in APA or BibTeX format with “Cite this repository”. Each release also has its own DOI on Zenodo.
 
 ## Español
 
@@ -253,10 +253,10 @@ aparte. No se ha copiado código de Orange ni de otros proyectos.
 
 ### Cómo citar
 
-Cita el add-on con su DOI general, que lleva siempre a la última versión (cada una tiene además el suyo):
+Con su DOI general de Zenodo, que remite siempre a la última versión:
 
-> Asencio Cortés, G. (2026). *orange_gualbe_green* (versión X.Y.Z) [Software]. Zenodo.
+> Asencio Cortés, G. (2026). *orange_gualbe_green* [Software]. Zenodo.
 > https://doi.org/10.5281/zenodo.25567384
 
 Los metadatos están en [`CITATION.cff`](https://github.com/gualbe/orange_gualbe_green/blob/main/CITATION.cff); GitHub los da en
-formato APA o BibTeX con «Cite this repository».
+formato APA o BibTeX con «Cite this repository». Cada release tiene además su propio DOI en Zenodo.

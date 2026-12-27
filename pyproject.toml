@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "orange_gualbe_green"
-version = "0.2.0"
-description = "Recomendación de algoritmos de aprendizaje automático con meta-aprendizaje y medida de su tiempo, energía y CO₂, para Orange Data Mining"
+version = "0.3.0"
+description = "Machine learning algorithm recommendation for Orange Data Mining: meta-learning tells which ones to try, and what they cost in time, energy and CO₂"
 readme = "README.md"
 requires-python = ">=3.9"
 license = "GPL-3.0-or-later"
@@ -13,11 +13,17 @@ license-files = ["LICENSE", "NOTICE"]
 authors = [
     {name = "Gualberto Asencio Cortés", email = "gualbe@gmail.com"},
 ]
-keywords = ["orange3 add-on"]
+keywords = [
+    "Orange Data Mining", "orange3 add-on", "meta-learning", "algorithm selection", "algorithm recommendation",
+    "green computing", "green AI", "energy consumption", "carbon footprint",
+]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Science/Research",
+    "Natural Language :: English",
+    "Natural Language :: Spanish",
     "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
     "Topic :: Scientific/Engineering :: Visualization",
 ]
 dependencies = [
@@ -26,6 +32,8 @@ dependencies = [
 
 [project.urls]
 Homepage = "https://github.com/gualbe/orange_gualbe_green"
+"User manual" = "https://gualbe.github.io/orange_gualbe_green/"
+Changelog = "https://github.com/gualbe/orange_gualbe_green/blob/main/CHANGELOG.md"
 Repository = "https://github.com/gualbe/orange_gualbe_green"
 Issues = "https://github.com/gualbe/orange_gualbe_green/issues"
 

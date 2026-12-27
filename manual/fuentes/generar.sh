@@ -3,7 +3,8 @@
 # Copyright (C) 2026 Gualberto Asencio Cortés
 # Part of orange_gualbe_green. See the LICENSE and NOTICE files for details.
 #
-# Rehace el manual en Word y PDF (manual/) y su versión web (docs/). Solo en macOS.
+# Rehace el manual en PDF (manual/) y su versión web (docs/). Solo en macOS. Hace también el Word del
+# que sale el PDF y con el que se compara la web: se queda en este equipo, no se sube.
 #
 #   manual/fuentes/generar.sh             con las capturas ya hechas: menos de un minuto
 #   manual/fuentes/generar.sh --capturas  repite antes los ejercicios y las capturas: unos 6 minutos,

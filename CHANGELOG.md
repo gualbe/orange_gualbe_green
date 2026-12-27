@@ -3,6 +3,17 @@
 Cada versión se publica a la vez en GitHub (release `vX.Y.Z`) y en
 [PyPI](https://pypi.org/project/orange-gualbe-green/).
 
+## 0.3.0 (2026-12-27)
+
+- Nuevo: el manual de usuario se abre desde Orange, en **Help → Add-on User Manuals → Green
+  Computing**. En ese submenú aparecen los manuales de todos los add-ons `orange_gualbe` instalados
+  que ya incluyan esta novedad.
+- La página del add-on en GitHub y en PyPI tiene las mismas secciones que la de los demás add-ons
+  `orange_gualbe`, en inglés y en español. Cómo usarlo desde Python está en la ayuda (F1) y en el
+  apéndice B del manual.
+- El manual se publica en PDF y en la web; ya no en Word.
+- Los seis widgets no cambian: ni las recomendaciones, ni las bases y modelos guardados.
+
 ## 0.2.0 (2026-12-23)
 
 - Nuevo: cuatro workflows de ejemplo en **Help → Example Workflows**, con datos que ya trae Orange y

@@ -160,7 +160,8 @@ def primeros_pasos(m):
             "español o en inglés.",
             "El **idioma** se cambia al momento con el selector que hay abajo a la derecha en "
             "cualquiera de los seis widgets, y vale para todos.",
-            "**F1**, o el botón **?** de abajo a la izquierda, abre la ayuda del widget.",
+            "**F1**, o el botón **?** de abajo a la izquierda, abre la ayuda del widget. **Este manual** se "
+            "abre desde el menú **Help → Add-on User Manuals → Green Computing**.",
             "En las tablas, **pulse una cabecera** para ordenar y **deje el ratón encima** de ella "
             "para leer qué significa.")
     m.recuadro("nota", "En este manual, los textos entre comillas y en verde, como «Medir», son "
@@ -570,7 +571,9 @@ api.run(base, [api.Item("iris", lambda: Table("iris"))])      # se puede reanuda
         "El add-on tiene un diseño y una implementación nuevos: no contiene código, datos ni modelos "
         "de aquel trabajo.")
     m.h2("Para saber más", indice=False)
-    m.lista("Código, versiones e incidencias: https://github.com/gualbe/orange_gualbe_green",
+    m.lista("Este manual, desde Orange: menú **Help → Add-on User Manuals → Green Computing**. Se "
+            "abre la versión web, así que hace falta conexión.",
+            "Código, versiones e incidencias: https://github.com/gualbe/orange_gualbe_green",
             "Paquete: https://pypi.org/project/orange-gualbe-green/",
             "Para citarlo: https://doi.org/10.5281/zenodo.25567384")
     m.h2("Referencias", indice=False)

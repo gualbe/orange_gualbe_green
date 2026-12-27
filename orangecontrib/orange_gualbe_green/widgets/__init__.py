@@ -4,6 +4,8 @@
 
 import os
 
+from .._manuales import registra
+
 NAME = "Green Computing"
 DESCRIPTION = "Recommend machine learning algorithms with meta-learning, and measure their time, energy and CO₂."
 ICON = "icons/category.svg"
@@ -20,3 +22,6 @@ _HELP_DIR = os.path.normpath(
 WIDGET_HELP_PATH = (
     (_HELP_DIR + os.sep, None),
 )
+
+# El manual de usuario, en Help → Add-on User Manuals
+registra(NAME)

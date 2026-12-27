@@ -1,45 +1,27 @@
 # orange_gualbe_green
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/gualbe/orange_gualbe_green/main/assets/banner.svg" alt="orange_gualbe_green" width="860">
+</p>
+
+<p align="center">
+  <a href="https://pypi.org/project/orange-gualbe-green/"><img src="https://img.shields.io/pypi/v/orange-gualbe-green?label=PyPI&color=blue" alt="PyPI"></a>
+  <a href="https://github.com/gualbe/orange_gualbe_green/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue" alt="License: GPL-3.0-or-later"></a>
+  <a href="https://orangedatamining.com/"><img src="https://img.shields.io/badge/Orange3-add--on-F7941D" alt="Orange3 add-on"></a>
+  <a href="https://doi.org/10.5281/zenodo.25567384"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.25567384.svg" alt="DOI"></a>
+</p>
+
 **[English](#english)** · **[Español](#español)**
-
-[![PyPI](https://img.shields.io/pypi/v/orange-gualbe-green)](https://pypi.org/project/orange-gualbe-green/)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25567384.svg)](https://doi.org/10.5281/zenodo.25567384)
-
-![Workflow](https://raw.githubusercontent.com/gualbe/orange_gualbe_green/main/doc/images/workflow.svg)
 
 ## English
 
-Add-on for [Orange Data Mining](https://orangedatamining.com/) that recommends **which learning
-algorithms to try on a dataset before training any of them**, and tells what they cost in time,
-energy and CO₂. Six widgets, in the **Green Computing** category, with their interface and help in
-English and Spanish.
+Add-on for [Orange Data Mining](https://orangedatamining.com/) that recommends **which learning algorithms to try on a
+dataset before training any of them**, and tells what they cost in time, energy and CO₂. It adds the **Green Computing**
+category, with six widgets whose interface and help are in English and Spanish.
 
-### Installation
-
-In Orange: **Options → Add-ons… → Add more…**, type `orange_gualbe_green`, and restart Orange. Or
-with `pip`, in the same Python environment as Orange:
-
-```bash
-pip install orange_gualbe_green
-```
-
-It needs nothing but Orange. XGBoost and CatBoost are recommended only if they are installed (the
-Orange application includes them).
-
-### Example workflows
-
-In Orange, **Help → Example Workflows**: four workflows ready to open, whose titles start with “Green
-Computing”: getting a recommendation, describing a dataset, measuring energy and CO₂, and training
-your own recommendation model.
-
-### User manual
-
-A practical guide with nine step-by-step exercises, screenshots and solutions. **The manual is in
-Spanish**; the help of each widget (F1) is in English too:
-
-- [Manual on the web (Spanish)](https://gualbe.github.io/orange_gualbe_green/), with a search box
-- [Manual in PDF (Spanish)](https://github.com/gualbe/orange_gualbe_green/blob/main/manual/Manual_usuario_orange_gualbe_green.pdf)
-- [Manual in Word (Spanish)](https://github.com/gualbe/orange_gualbe_green/blob/main/manual/Manual_usuario_orange_gualbe_green.docx)
+<p align="center">
+  <img src="https://raw.githubusercontent.com/gualbe/orange_gualbe_green/main/doc/images/workflow.svg" alt="How the six widgets connect: a data table goes to Algorithm Recommender, whose algorithms are tried in Test and Score or measured in Green Evaluation; Dataset Catalog, Knowledge Base and Recommendation Models build your own model" width="860">
+</p>
 
 ### Widgets
 
@@ -52,7 +34,39 @@ Spanish**; the help of each widget (F1) is in English too:
 | **Knowledge Base** | Creates, extends and examines the bases the recommendation learns from. |
 | **Recommendation Models** | Trains, tests and manages recommendation models and their versions. |
 
-![Algorithm Recommender](https://raw.githubusercontent.com/gualbe/orange_gualbe_green/main/doc/images/algorithmrecommender_en.png)
+<p align="center">
+  <img src="https://raw.githubusercontent.com/gualbe/orange_gualbe_green/main/doc/images/algorithmrecommender_en.png" alt="Algorithm Recommender: the three recommended algorithms, the table with all of them, and a chart of loss against time" width="860">
+</p>
+
+### Installation
+
+In Orange: **Options → Add-ons… → Add more…**, type `orange_gualbe_green`, and restart Orange. Or with `pip`, in the
+same Python environment as Orange:
+
+```bash
+pip install orange_gualbe_green
+```
+
+It needs nothing but Orange 3.32 or later. XGBoost and CatBoost are recommended only if they are installed (the Orange
+application includes them). Tested on macOS with Orange 3.40 and 3.41; not yet on Windows or Linux.
+
+### Example workflows
+
+In Orange, **Help → Example Workflows**: four workflows ready to open, whose titles start with “Green Computing”. Their
+notes are in English and Spanish, and their data come with Orange:
+
+1. Three algorithms to try, before training any.
+2. Whether a dataset is like the known ones.
+3. Measuring accuracy, time, energy and CO₂.
+4. A recommendation model with your own data.
+
+### User manual
+
+In Orange, **Help → Add-on User Manuals → Green Computing**. It is a practical guide **in Spanish**, with nine
+step-by-step exercises, screenshots and solutions. The help of each widget (F1) is in English and Spanish.
+
+- [Manual on the web (Spanish)](https://gualbe.github.io/orange_gualbe_green/), with a search box and the examples to download
+- [Manual in PDF (Spanish)](https://github.com/gualbe/orange_gualbe_green/blob/main/manual/Manual_usuario_orange_gualbe_green.pdf)
 
 ### What to expect
 
@@ -79,45 +93,48 @@ difference. Energy and CO₂ are estimates (formula of
 The network is only used by Dataset Catalog and by Knowledge Base when it measures datasets chosen
 there that have not been downloaded yet. Your data, bases and models stay on your computer.
 
+### Origin
+
+The idea comes from the bachelor's thesis of Antonio García Olivero (Universidad Pablo de Olavide, 2025-2026),
+supervised by Gualberto Asencio Cortés. The add-on is a new design and new code: it contains no code, data or models
+from that work.
+
+### Development
+
+How to build, test and publish it: [`DESARROLLO.md`](https://github.com/gualbe/orange_gualbe_green/blob/main/DESARROLLO.md)
+(in Spanish). What changed in each version:
+[`CHANGELOG.md`](https://github.com/gualbe/orange_gualbe_green/blob/main/CHANGELOG.md) (in Spanish).
+
+### License and authorship
+
+**Author:** Gualberto Asencio Cortés · Copyright © 2026.
+
+Free software under the [GPL-3.0-or-later](https://github.com/gualbe/orange_gualbe_green/blob/main/LICENSE), with the
+additional terms in [`NOTICE`](https://github.com/gualbe/orange_gualbe_green/blob/main/NOTICE): keep the attribution to the
+author, mark modified versions as such, and publish them under another name.
+
+It runs on Orange Data Mining (GPL-3.0 or later, Bioinformatics Laboratory, University of Ljubljana), which is
+installed separately. No code from Orange or from other projects has been copied.
+
 ### Citing
 
-Cite the add-on with its DOI, [10.5281/zenodo.25567384](https://doi.org/10.5281/zenodo.25567384), which always leads to the latest
-version:
+Cite the add-on with its general DOI, which always leads to the latest version:
 
-> Asencio Cortés, G. (2026). *orange_gualbe_green* [Software]. Zenodo.
+> Asencio Cortés, G. (2026). *orange_gualbe_green* (version X.Y.Z) [Software]. Zenodo.
 > https://doi.org/10.5281/zenodo.25567384
+
+The metadata are in [`CITATION.cff`](https://github.com/gualbe/orange_gualbe_green/blob/main/CITATION.cff); GitHub gives them
+in APA or BibTeX format with “Cite this repository”.
 
 ## Español
 
-Add-on para [Orange Data Mining](https://orangedatamining.com/) que recomienda **qué algoritmos de
-aprendizaje probar con unos datos antes de entrenar ninguno**, y dice lo que cuestan en tiempo, energía
-y CO₂. Seis widgets, en la categoría **Green Computing**, con interfaz y ayuda en inglés y español.
+Add-on para [Orange Data Mining](https://orangedatamining.com/) que recomienda **qué algoritmos de aprendizaje probar
+con unos datos antes de entrenar ninguno**, y dice lo que cuestan en tiempo, energía y CO₂. Añade la categoría
+**Green Computing**, con seis widgets cuya interfaz y ayuda están en inglés y español.
 
-### Instalación
-
-En Orange: **Options → Add-ons… → Add more…**, escriba `orange_gualbe_green` y reinicie Orange. O con
-`pip`, en el mismo entorno de Python que Orange:
-
-```bash
-pip install orange_gualbe_green
-```
-
-No necesita nada más que Orange. XGBoost y CatBoost solo se recomiendan si están instalados (la
-aplicación Orange los trae).
-
-### Workflows de ejemplo
-
-En Orange, **Help → Example Workflows**: cuatro workflows listos para abrir, cuyo título empieza por
-«Green Computing»: pedir una recomendación, describir un conjunto de datos, medir energía y CO₂, y
-entrenar un modelo de recomendación propio.
-
-### Manual de usuario
-
-Guía práctica con nueve ejercicios paso a paso, capturas y soluciones:
-
-- [Manual en la web](https://gualbe.github.io/orange_gualbe_green/), con buscador
-- [Manual en PDF](https://github.com/gualbe/orange_gualbe_green/blob/main/manual/Manual_usuario_orange_gualbe_green.pdf)
-- [Manual en Word](https://github.com/gualbe/orange_gualbe_green/blob/main/manual/Manual_usuario_orange_gualbe_green.docx)
+<p align="center">
+  <img src="https://raw.githubusercontent.com/gualbe/orange_gualbe_green/main/doc/images/workflow.svg" alt="Cómo se conectan los seis widgets: una tabla de datos va a Algorithm Recommender, cuyos algoritmos se prueban en Test and Score o se miden en Green Evaluation; Dataset Catalog, Knowledge Base y Recommendation Models crean un modelo propio" width="860">
+</p>
 
 ### Widgets
 
@@ -130,7 +147,39 @@ Guía práctica con nueve ejercicios paso a paso, capturas y soluciones:
 | **Knowledge Base** | Crea, amplía y examina las bases de las que aprende la recomendación. |
 | **Recommendation Models** | Entrena, prueba y gestiona los modelos de recomendación y sus versiones. |
 
-![Algorithm Recommender](https://raw.githubusercontent.com/gualbe/orange_gualbe_green/main/doc/images/algorithmrecommender_es.png)
+<p align="center">
+  <img src="https://raw.githubusercontent.com/gualbe/orange_gualbe_green/main/doc/images/algorithmrecommender_es.png" alt="Algorithm Recommender: los tres algoritmos recomendados, la tabla con todos y un gráfico de la pérdida frente al tiempo" width="860">
+</p>
+
+### Instalación
+
+En Orange: **Options → Add-ons… → Add more…**, escribe `orange_gualbe_green` y reinicia Orange. O con `pip`, en el
+mismo entorno de Python que Orange:
+
+```bash
+pip install orange_gualbe_green
+```
+
+No necesita nada más que Orange 3.32 o posterior. XGBoost y CatBoost solo se recomiendan si están instalados (la
+aplicación Orange los trae). Probado en macOS con Orange 3.40 y 3.41; en Windows y Linux, todavía no.
+
+### Workflows de ejemplo
+
+En Orange, **Help → Example Workflows**: cuatro workflows listos para abrir, cuyo título empieza por «Green Computing».
+Sus notas están en inglés y en español, y sus datos vienen con Orange:
+
+1. Tres algoritmos que probar, antes de entrenar ninguno.
+2. Si un conjunto de datos se parece a los conocidos.
+3. Medir el acierto, el tiempo, la energía y el CO₂.
+4. Un modelo de recomendación con datos propios.
+
+### Manual de usuario
+
+En Orange, **Help → Add-on User Manuals → Green Computing**. Es una guía práctica con nueve ejercicios paso a paso,
+capturas y soluciones. También:
+
+- [Manual en la web](https://gualbe.github.io/orange_gualbe_green/), con buscador y con los ejemplos para descargar
+- [Manual en PDF](https://github.com/gualbe/orange_gualbe_green/blob/main/manual/Manual_usuario_orange_gualbe_green.pdf)
 
 ### Qué se puede esperar
 
@@ -155,47 +204,19 @@ hay una diferencia demostrada. La energía y el CO₂ son estimaciones (fórmula
 ### Privacidad
 
 Solo usan la red Dataset Catalog y Knowledge Base, esta última cuando mide conjuntos elegidos allí que
-aún no se han descargado. Sus datos, bases y modelos se quedan en su ordenador.
-
-### Programar con el add-on
-
-Todo lo que hacen los widgets está también en `orangecontrib.orange_gualbe_green.api`, sin interfaz:
-
-```python
-from Orange.data import Table
-from orangecontrib.orange_gualbe_green import api
-
-store = api.Store()
-advice = api.recommend(Table("heart_disease"), store.load_model(store.active().model))
-print(advice.portfolio)
-```
-
-### Desarrollo
-
-Cada `tests/test_*.py` es un script que se ejecuta con el Python de Orange. La ayuda (F1 / «?») se
-genera con Sphinx dentro del paquete antes de empaquetar; `assets/` guarda los programas que hacen las
-capturas, el esquema, el catálogo, la base de fábrica y los workflows de ejemplo
-(`assets/generar_ejemplos.py`, con el Python de Orange 3.40).
-
-```bash
-python -m sphinx -b html doc orangecontrib/orange_gualbe_green/_help/html
-```
-
-El manual en Word y PDF (`manual/`) y su versión web (`docs/`, que publica GitHub Pages) salen de los
-mismos textos con `manual/fuentes/generar.sh`; no se editan a mano. No confunda `docs/` con `doc/`, la
-ayuda de Orange.
-
-Este repositorio es la **fuente de verdad**. Al publicar una release `vX.Y.Z` en GitHub, el workflow
-`.github/workflows/publish.yml` genera la ayuda, construye el paquete, lo sube a
-[PyPI](https://pypi.org/project/orange-gualbe-green/) con
-[Trusted Publishing](https://docs.pypi.org/trusted-publishers/) y adjunta los ficheros a la release. Se
-niega si la etiqueta no coincide con la versión de `pyproject.toml`.
+aún no se han descargado. Tus datos, bases y modelos se quedan en tu ordenador.
 
 ### Origen
 
 La idea parte del Trabajo Fin de Grado de Antonio García Olivero (Universidad Pablo de Olavide,
 2025-2026), dirigido por Gualberto Asencio Cortés. El add-on es un diseño y un código nuevos: no
 contiene código, datos ni modelos de aquel trabajo.
+
+### Desarrollo
+
+Cómo se construye, se prueba y se publica:
+[`DESARROLLO.md`](https://github.com/gualbe/orange_gualbe_green/blob/main/DESARROLLO.md). Qué cambió en cada versión:
+[`CHANGELOG.md`](https://github.com/gualbe/orange_gualbe_green/blob/main/CHANGELOG.md).
 
 ### Licencia y autoría
 
@@ -226,15 +247,16 @@ debe publicarla con otro nombre de paquete y de proyecto (que no contenga esos
 nombres), indicar que es una versión modificada de `orange_gualbe_green` y no
 presentarla como oficial ni como obra del autor.
 
-**Cómo citar.** Cite el add-on con su DOI general de Zenodo,
-[10.5281/zenodo.25567384](https://doi.org/10.5281/zenodo.25567384), que remite siempre a la
-última versión (cada una tiene además el suyo). También puede tomar los metadatos de
-[`CITATION.cff`](https://github.com/gualbe/orange_gualbe_green/blob/main/CITATION.cff)
-(GitHub ofrece «Cite this repository» con el formato APA o BibTeX), por ejemplo:
-
-> Asencio Cortés, G. (2026). *orange_gualbe_green* (versión X.Y.Z)
-> [Software]. Zenodo. https://doi.org/10.5281/zenodo.25567384
-
 **Componentes de terceros.** El add-on depende de Orange Data Mining (GPL-3.0 o
 posterior, Bioinformatics Laboratory, Universidad de Liubliana), que se instala
 aparte. No se ha copiado código de Orange ni de otros proyectos.
+
+### Cómo citar
+
+Cita el add-on con su DOI general, que lleva siempre a la última versión (cada una tiene además el suyo):
+
+> Asencio Cortés, G. (2026). *orange_gualbe_green* (versión X.Y.Z) [Software]. Zenodo.
+> https://doi.org/10.5281/zenodo.25567384
+
+Los metadatos están en [`CITATION.cff`](https://github.com/gualbe/orange_gualbe_green/blob/main/CITATION.cff); GitHub los da en
+formato APA o BibTeX con «Cite this repository».

@@ -44,8 +44,7 @@ Petición 2026-12-15-green-alta (ficha en `../orange-hub/peticiones/`):
 - Widgets: Dataset Catalog, Knowledge Base, Recommendation Models, Meta-Features, Algorithm
   Recommender y Green Evaluation.
 - Publicar (repo, PyPI, release, instalar en las apps, activar GitHub Pages) exige su permiso
-  expreso, versión a versión. Lo ha dado para la 0.1.0, la 0.1.1, la 0.1.2 y la 0.2.0
-  (esta, con GitHub Pages).
+  expreso, versión a versión: el de una versión no vale para la siguiente.
 
 ## Fases
 

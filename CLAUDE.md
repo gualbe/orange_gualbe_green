@@ -151,8 +151,10 @@ Ayuda: páginas `.rst` con contenedores `lang-en` y `lang-es`; capturas con
 `assets/capturas_ayuda.py <en|es>` (con el Python de Orange) y esquema con `assets/esquema_flujo.py`.
 Si cambia el aspecto de un widget, se repiten las capturas.
 
-Manual de usuario (solo en español): Word y PDF en `manual/`, y web en `docs/` (GitHub Pages; no
-confundir con `doc/`, la ayuda). Ninguno entra en el paquete ni se edita a mano:
+Manual de usuario (solo en español): PDF en `manual/` y web en `docs/` (GitHub Pages; no confundir con
+`doc/`, la ayuda). Ninguno entra en el paquete ni se edita a mano. El Word del que salen se queda en el
+equipo (`*.docx`, en `.gitignore`): no se sube ni se enlaza. En Orange se abre desde Help → Add-on User
+Manuals (`_manuales.py`).
 `manual/fuentes/generar.sh` rehace los tres con las capturas ya hechas (medio minuto) y pasa
 `web/comprobar.py`; con `--capturas` repite antes los nueve ejercicios (unos 6 minutos, con el
 ordenador tranquilo). Las capturas están en `~/Library/Caches/orange_gualbe_green/manual`.
@@ -200,9 +202,14 @@ otras sesiones trabajando, repítelos solos antes de buscar un error, y dilo en 
 
 Iguales en todos salvo el nombre del paquete: `.github/workflows/publish.yml`,
 `.gitignore`, `LICENSE`, `doc/conf.py` (salvo idioma y estáticos), la estructura de
-`pyproject.toml`, la cabecera de `widgets/__init__.py` (`WIDGET_HELP_PATH`),
-`assets/ejemplos_lienzo.py`, `tests/comprobar_wheel_ejemplos.py` y `manual/fuentes/web/`. Si un
-cambio toca uno de ellos, dilo en el informe a la coordinadora.
+`pyproject.toml`, la cabecera de `widgets/__init__.py` (`WIDGET_HELP_PATH`) y su `registra(NAME)`,
+`_manuales.py`, `tests/test_manuales.py`, `assets/cabecera.py`, `assets/ejemplos_lienzo.py`,
+`tests/comprobar_wheel_ejemplos.py` y `manual/fuentes/web/`. Si un cambio toca uno de ellos, dilo en el
+informe a la coordinadora.
+
+El README (el mismo en GitHub y PyPI) y la ficha de `pyproject.toml` siguen
+`../orange-hub/conocimiento/presentacion.md`, y `probar.sh` lo comprueba. Cómo se construye y se publica va
+en `DESARROLLO.md`. Si cambia la `description`, se rehace el banner con `assets/cabecera.py`.
 
 Licencia y autoría: cada `.py` nuevo lleva la cabecera SPDX y de copyright de los
 demás; `NOTICE` (términos adicionales del art. 7 de la GPL-3) y `CITATION.cff` se
